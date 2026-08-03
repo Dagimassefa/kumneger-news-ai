@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+:root {
+  --color-ink: #0e1218;
+  --color-paper: #f6efe1;
+  --color-panel: #171d25;
+  --color-mist: #c9c0b3;
+  --color-gold: #e4b64d;
+  --color-gold-soft: #f1cc71;
+  --color-rust: #b35c3a;
+  --color-rust-soft: #e2a188;
+  --color-sky: #92bad6;
+  --color-mint: #8fd2a9;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background:
+    linear-gradient(180deg, rgba(14, 18, 24, 0.96), rgba(14, 18, 24, 1)),
+    radial-gradient(circle at top, rgba(179, 92, 58, 0.18), transparent 35%);
+  color: var(--color-paper);
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.text-balance {
+  text-wrap: balance;
+}

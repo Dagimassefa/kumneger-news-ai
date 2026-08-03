@@ -1,0 +1,102 @@
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  JoinTable,
+  ManyToMany,
+  OneToMany,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn
+} from "typeorm";
+import { ArticleAccess } from "../enums/article-access.enum";
+import { ArticleStatus } from "../enums/article-status.enum";
+import { ArticleRevisionEntity } from "./article-revision.entity";
+import { CategoryEntity } from "./category.entity";
+import { TagEntity } from "./tag.entity";
+
+@Entity({ name: "articles" })
+export class ArticleEntity {
+  @PrimaryGeneratedColumn("uuid")
+  id!: string;
+
+  @Column({ length: 180 })
+  headline!: string;
+
+  @Column({ length: 220, unique: true })
+  slug!: string;
+
+  @Column({ type: "varchar", length: 280 })
+  summary!: string;
+
+  @Column({ type: "longtext" })
+  content!: string;
+
+  @Column({ type: "varchar", length: 500, nullable: true })
+  heroImageUrl!: string | null;
+
+  @Column({ length: 120 })
+  authorName!: string;
+
+  @Column({ length: 120, nullable: true })
+  reviewerName!: string | null;
+
+  @Column({
+    type: "enum",
+    enum: ArticleStatus,
+    default: ArticleStatus.DRAFT
+  })
+  status!: ArticleStatus;
+
+  @Column({
+    type: "enum",
+    enum: ArticleAccess,
+    default: ArticleAccess.METERED
+  })
+  access!: ArticleAccess;
+
+  @Column({ default: false })
+  featured!: boolean;
+
+  @Column({ default: false })
+  pinned!: boolean;
+
+  @Column({ type: "datetime", nullable: true })
+  publishedAt!: Date | null;
+
+  @Column({ type: "datetime", nullable: true })
+  scheduledFor!: Date | null;
+
+  @Column({ type: "int", default: 1 })
+  version!: number;
+
+  @Column({ type: "varchar", length: 280, nullable: true })
+  seoTitle!: string | null;
+
+  @Column({ type: "varchar", length: 320, nullable: true })
+  seoDescription!: string | null;
+
+  @ManyToMany(() => CategoryEntity, (category) => category.articles)
+  @JoinTable({
+    name: "article_categories",
+    joinColumn: { name: "article_id", referencedColumnName: "id" },
+    inverseJoinColumn: { name: "category_id", referencedColumnName: "id" }
+  })
+  categories!: CategoryEntity[];
+
+  @ManyToMany(() => TagEntity, (tag) => tag.articles)
+  @JoinTable({
+    name: "article_tags",
+    joinColumn: { name: "article_id", referencedColumnName: "id" },
+    inverseJoinColumn: { name: "tag_id", referencedColumnName: "id" }
+  })
+  tags!: TagEntity[];
+
+  @OneToMany(() => ArticleRevisionEntity, (revision) => revision.article)
+  revisions!: ArticleRevisionEntity[];
+
+  @CreateDateColumn()
+  createdAt!: Date;
+
+  @UpdateDateColumn()
+  updatedAt!: Date;
+}
