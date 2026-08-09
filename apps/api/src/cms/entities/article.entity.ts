@@ -37,7 +37,7 @@ export class ArticleEntity {
   @Column({ length: 120 })
   authorName!: string;
 
-  @Column({ length: 120, nullable: true })
+  @Column({ type: "varchar", length: 120, nullable: true })
   reviewerName!: string | null;
 
   @Column({

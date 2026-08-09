@@ -21,10 +21,10 @@ export class SubscriptionEntity {
   @Column({ length: 120 })
   readerFirstName!: string;
 
-  @Column({ length: 120, nullable: true })
+  @Column({ type: "varchar", length: 120, nullable: true })
   readerLastName!: string | null;
 
-  @Column({ length: 20, nullable: true })
+  @Column({ type: "varchar", length: 20, nullable: true })
   readerPhone!: string | null;
 
   @Column({
@@ -37,7 +37,7 @@ export class SubscriptionEntity {
   @Column({ length: 120, unique: true })
   txRef!: string;
 
-  @Column({ length: 120, nullable: true })
+  @Column({ type: "varchar", length: 120, nullable: true })
   chapaReference!: string | null;
 
   @Column({ type: "datetime", nullable: true })
@@ -68,7 +68,7 @@ export class SubscriptionEntity {
   })
   digestFrequency!: DigestFrequency;
 
-  @Column({ length: 32, nullable: true })
+  @Column({ type: "varchar", length: 32, nullable: true })
   referredByCode!: string | null;
 
   @CreateDateColumn()

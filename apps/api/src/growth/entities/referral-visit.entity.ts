@@ -21,13 +21,13 @@ export class ReferralVisitEntity {
   @Column({ name: "referral_code_id" })
   referralCodeId!: string;
 
-  @Column({ length: 180, nullable: true })
+  @Column({ type: "varchar", length: 180, nullable: true })
   referredEmail!: string | null;
 
   @Column({ length: 20, default: "visited" })
   status!: "visited" | "converted";
 
-  @Column({ length: 120, nullable: true })
+  @Column({ type: "varchar", length: 120, nullable: true })
   convertedSubscriptionTxRef!: string | null;
 
   @CreateDateColumn()

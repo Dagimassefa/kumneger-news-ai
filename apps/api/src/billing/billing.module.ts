@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
+import { AuthModule } from "../auth/auth.module";
 import { GrowthModule } from "../growth/growth.module";
 import { BillingController } from "./billing.controller";
 import { BillingService } from "./billing.service";
@@ -9,6 +10,7 @@ import { SubscriptionEntity } from "./entities/subscription.entity";
 
 @Module({
   imports: [
+    AuthModule,
     GrowthModule,
     TypeOrmModule.forFeature([
       SubscriptionPlanEntity,

@@ -1,5 +1,8 @@
 ﻿import { getReaderHome } from "@/lib/reader/reader-api";
 
+import { PublicSiteShell } from "@/components/reader/public-site-shell";
+import { StoryCard } from "@/components/reader/story-card";
+
 export default async function StoriesPage() {
   const { data: home, isFallback } = await getReaderHome();
   const sections = [
@@ -27,71 +30,78 @@ export default async function StoriesPage() {
   ];
 
   return (
-    <main className="min-h-screen bg-[var(--color-ink)] text-[var(--color-paper)]">
-      <div className="mx-auto max-w-7xl px-6 py-10 lg:px-10">
-        <header className="border-b border-white/10 pb-8">
-          <p className="text-xs uppercase tracking-[0.35em] text-[var(--color-gold)]">
-            Kumneger Media
-          </p>
-          <h1 className="mt-3 text-4xl font-semibold lg:text-6xl">
-            Published stories, personalized picks, and metered reader access.
-          </h1>
-          <p className="mt-4 max-w-2xl text-sm leading-7 text-[var(--color-mist)]">
-            This reader surface now blends editorial top stories, lightweight personalization, and trending signals from real reading activity.
-          </p>
-          {isFallback ? (
-            <div className="mt-5 rounded-2xl border border-[var(--color-gold)]/20 bg-[rgba(228,182,77,0.08)] px-4 py-3 text-sm text-[var(--color-mist)]">
-              Reader API is unavailable right now, so recommendation sections may stay empty until the backend and database are running.
+    <PublicSiteShell>
+      <main className="mx-auto max-w-7xl px-6 pb-14 pt-10 lg:px-10 lg:pt-14">
+        <header className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+          <div className="rounded-[2.25rem] border border-[var(--color-line)] bg-[linear-gradient(145deg,rgba(255,255,255,0.88),rgba(244,235,223,0.92))] p-8 shadow-[var(--shadow-strong)] lg:p-10">
+            <p className="section-label">Reader edition</p>
+            <h1 className="display-font mt-5 text-5xl leading-[0.96] text-[var(--color-ink)] lg:text-7xl">
+              Published stories, personalized picks, and metered reader access.
+            </h1>
+            <p className="mt-5 max-w-2xl text-sm leading-8 text-[var(--color-ink-muted)]">
+              This surface blends top coverage, lightweight personalization, and trending signals
+              into a cleaner reading experience with stronger visual hierarchy.
+            </p>
+          </div>
+
+          <aside className="rounded-[2rem] border border-[var(--color-line)] bg-[var(--color-surface)] p-7 shadow-[var(--shadow-soft)]">
+            <p className="section-label">What readers get</p>
+            <div className="mt-6 grid gap-4">
+              {[
+                "Top stories selected by the newsroom",
+                "Recommendations shaped by reading behavior",
+                "Metered access that keeps sampling simple"
+              ].map((item) => (
+                <div
+                  key={item}
+                  className="rounded-[1.5rem] border border-[var(--color-line)] bg-white/75 p-4 text-sm leading-7 text-[var(--color-ink-muted)]"
+                >
+                  {item}
+                </div>
+              ))}
             </div>
-          ) : null}
+            {isFallback ? (
+              <div className="mt-5 rounded-[1.5rem] border border-[var(--color-line)] bg-[var(--color-warning-soft)] px-4 py-4 text-sm text-[var(--color-ink-muted)]">
+                Reader API is unavailable right now, so recommendation sections may stay empty until
+                the backend and database are running.
+              </div>
+            ) : null}
+          </aside>
         </header>
 
-        <div className="mt-8 space-y-10">
-          {sections.map((section) => (
+        <div className="mt-10 space-y-12">
+          {sections.map((section, index) => (
             <section key={section.title}>
               <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
                 <div>
-                  <p className="text-sm uppercase tracking-[0.28em] text-[var(--color-gold)]">
-                    {section.title}
-                  </p>
-                  <p className="mt-2 text-sm leading-7 text-[var(--color-mist)]">
+                  <p className="section-label">{section.title}</p>
+                  <p className="mt-3 max-w-2xl text-sm leading-7 text-[var(--color-ink-muted)]">
                     {section.description}
                   </p>
                 </div>
+                <span className="text-sm text-[var(--color-ink-soft)]">
+                  {section.items.length} stories in this section
+                </span>
               </div>
 
-              <div className="mt-5 grid gap-6 lg:grid-cols-2">
+              <div className="mt-6 grid gap-6 lg:grid-cols-2">
                 {section.items.map((article) => (
-                  <article
+                  <StoryCard
                     key={`${section.title}-${article.id}`}
-                    className="rounded-[1.75rem] border border-white/10 bg-[var(--color-panel)] p-6"
-                  >
-                    <p className="text-xs uppercase tracking-[0.2em] text-[var(--color-gold-soft)]">
-                      {article.categories[0]?.name ?? "General"} ·{" "}
-                      {article.access.replaceAll("_", " ")}
-                    </p>
-                    <h2 className="mt-4 text-2xl font-semibold leading-tight">
-                      {article.headline}
-                    </h2>
-                    <p className="mt-4 text-sm leading-7 text-[var(--color-mist)]">
-                      {article.summary}
-                    </p>
-                    <div className="mt-6 flex items-center justify-between gap-4">
-                      <p className="text-sm text-[var(--color-mist)]">{article.authorName}</p>
-                      <a
-                        href={`/stories/${article.slug}`}
-                        className="rounded-full bg-[var(--color-gold)] px-4 py-2 text-sm font-medium text-[var(--color-ink)]"
-                      >
-                        Read story
-                      </a>
-                    </div>
-                  </article>
+                    access={article.access}
+                    authorName={article.authorName}
+                    category={article.categories[0]?.name ?? "General"}
+                    eyebrow={index === 0 ? "Top pick" : index === 1 ? "Recommended" : "Trending"}
+                    href={`/stories/${article.slug}`}
+                    headline={article.headline}
+                    summary={article.summary}
+                  />
                 ))}
               </div>
             </section>
           ))}
         </div>
-      </div>
-    </main>
+      </main>
+    </PublicSiteShell>
   );
 }

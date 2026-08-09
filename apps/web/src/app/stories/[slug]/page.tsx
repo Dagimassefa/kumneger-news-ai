@@ -2,6 +2,9 @@
 import { PaywallCard } from "@/components/reader/paywall-card";
 import { getReaderArticle } from "@/lib/reader/reader-api";
 
+import { PublicSiteShell } from "@/components/reader/public-site-shell";
+import { StoryCard } from "@/components/reader/story-card";
+
 export default async function StoryPage({
   params
 }: {
@@ -17,67 +20,73 @@ export default async function StoryPage({
   const { article, access } = data;
 
   return (
-    <main className="min-h-screen bg-[var(--color-ink)] text-[var(--color-paper)]">
-      <div className="mx-auto max-w-5xl px-6 py-10 lg:px-10">
+    <PublicSiteShell>
+      <main className="mx-auto max-w-7xl px-6 pb-14 pt-10 lg:px-10 lg:pt-14">
         <a
           href="/stories"
-          className="inline-flex rounded-full border border-white/10 px-4 py-2 text-sm text-[var(--color-mist)] transition hover:border-white/25 hover:text-white"
+          className="inline-flex rounded-full border border-[var(--color-line-strong)] bg-white/70 px-4 py-2 text-sm font-medium text-[var(--color-ink-muted)] transition hover:bg-white hover:text-[var(--color-ink)]"
         >
           Back to stories
         </a>
 
-        <article className="mt-8 rounded-[2rem] border border-white/10 bg-[var(--color-panel)] p-7 lg:p-10">
-          <p className="text-xs uppercase tracking-[0.25em] text-[var(--color-gold-soft)]">
-            {article.categories[0]?.name ?? "General"} ·{" "}
-            {article.access.replaceAll("_", " ")}
-          </p>
-          <h1 className="mt-4 text-4xl font-semibold leading-tight lg:text-6xl">{article.headline}</h1>
-          <p className="mt-5 text-lg leading-8 text-[var(--color-mist)]">{article.summary}</p>
-          <div className="mt-6 flex flex-wrap gap-4 text-sm text-[var(--color-mist)]">
-            <span>{article.authorName}</span>
-            <span>{access.paywallMessage}</span>
+        <article className="mt-6 rounded-[2.4rem] border border-[var(--color-line)] bg-[linear-gradient(180deg,rgba(255,255,255,0.8),rgba(244,235,223,0.88))] p-7 shadow-[var(--shadow-strong)] lg:p-10">
+          <div className="max-w-4xl">
+            <p className="text-xs uppercase tracking-[0.25em] text-[var(--color-accent)]">
+              {article.categories[0]?.name ?? "General"} · {article.access.replaceAll("_", " ")}
+            </p>
+            <h1 className="display-font mt-4 text-5xl leading-[0.98] text-[var(--color-ink)] lg:text-7xl">
+              {article.headline}
+            </h1>
+            <p className="mt-5 text-lg leading-8 text-[var(--color-ink-muted)]">{article.summary}</p>
+            <div className="mt-6 flex flex-wrap gap-3 text-sm text-[var(--color-ink-soft)]">
+              <span className="rounded-full border border-[var(--color-line)] bg-white/70 px-4 py-2">
+                {article.authorName}
+              </span>
+              <span className="rounded-full border border-[var(--color-line)] bg-white/70 px-4 py-2">
+                {access.paywallMessage}
+              </span>
+            </div>
           </div>
 
           <div className="mt-10 grid gap-8 lg:grid-cols-[1.2fr_0.8fr]">
             <div className="space-y-6">
-              <div className="rounded-3xl border border-white/8 bg-black/20 p-6">
-                <p className="whitespace-pre-wrap text-sm leading-8 text-[var(--color-paper)]">
+              <div className="story-prose rounded-[2rem] border border-[var(--color-line)] bg-[var(--color-surface-strong)] p-6 shadow-[var(--shadow-soft)] lg:p-8">
+                <p className="whitespace-pre-wrap text-base leading-9 text-[var(--color-ink)]">
                   {article.content ?? `${article.previewContent}...`}
                 </p>
               </div>
 
               {access.allow ? (
-                <div className="rounded-3xl border border-[rgba(74,140,108,0.35)] bg-[rgba(74,140,108,0.12)] p-5 text-sm text-[var(--color-mint)]">
+                <div className="rounded-[1.75rem] border border-[rgba(47,106,81,0.2)] bg-[var(--color-success-soft)] p-5 text-sm leading-7 text-[var(--color-success)]">
                   {access.decision === "previously_read"
                     ? "You can still access this story because you already opened it before hitting the meter."
                     : "This story is currently available to you under the active access rules."}
                 </div>
               ) : (
-                <div className="rounded-3xl border border-[var(--color-rust)]/20 bg-[rgba(179,92,58,0.12)] p-5 text-sm text-[var(--color-rust-soft)]">
+                <div className="rounded-[1.75rem] border border-[rgba(161,76,47,0.18)] bg-[var(--color-warning-soft)] p-5 text-sm leading-7 text-[var(--color-accent)]">
                   Full article access is currently restricted by the paywall.
                 </div>
               )}
 
               {data.recommendations.length > 0 ? (
-                <section className="rounded-3xl border border-white/10 bg-black/20 p-6">
-                  <p className="text-sm uppercase tracking-[0.28em] text-[var(--color-gold)]">
-                    Read Next
-                  </p>
-                  <div className="mt-5 grid gap-4">
+                <section>
+                  <div>
+                    <p className="section-label">Read next</p>
+                    <p className="mt-3 text-sm leading-7 text-[var(--color-ink-muted)]">
+                      More stories readers are likely to continue with after this piece.
+                    </p>
+                  </div>
+                  <div className="mt-6 grid gap-6">
                     {data.recommendations.map((item) => (
-                      <a
+                      <StoryCard
                         key={item.id}
+                        access={item.access}
+                        authorName={item.authorName}
+                        category={item.categories[0]?.name ?? "General"}
                         href={`/stories/${item.slug}`}
-                        className="rounded-2xl border border-white/8 bg-white/4 p-4 transition hover:border-white/20"
-                      >
-                        <p className="text-xs uppercase tracking-[0.2em] text-[var(--color-gold-soft)]">
-                          {item.categories[0]?.name ?? "General"}
-                        </p>
-                        <h2 className="mt-2 text-xl font-medium leading-tight">{item.headline}</h2>
-                        <p className="mt-2 text-sm leading-7 text-[var(--color-mist)]">
-                          {item.summary}
-                        </p>
-                      </a>
+                        headline={item.headline}
+                        summary={item.summary}
+                      />
                     ))}
                   </div>
                 </section>
@@ -92,7 +101,7 @@ export default async function StoryPage({
             />
           </div>
         </article>
-      </div>
-    </main>
+      </main>
+    </PublicSiteShell>
   );
 }

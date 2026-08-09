@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
+import { AuthModule } from "../auth/auth.module";
 import { PaymentTransactionEntity } from "../billing/entities/payment-transaction.entity";
 import { SubscriptionEntity } from "../billing/entities/subscription.entity";
 import { ArticleEntity } from "../cms/entities/article.entity";
@@ -10,6 +11,7 @@ import { RecommendationEventEntity } from "./entities/recommendation-event.entit
 
 @Module({
   imports: [
+    AuthModule,
     TypeOrmModule.forFeature([
       ArticleEntity,
       ArticleReadEntity,

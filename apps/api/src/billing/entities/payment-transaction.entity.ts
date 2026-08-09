@@ -17,7 +17,7 @@ export class PaymentTransactionEntity {
   @Column({ length: 120, unique: true })
   txRef!: string;
 
-  @Column({ length: 120, nullable: true })
+  @Column({ type: "varchar", length: 120, nullable: true })
   chapaReference!: string | null;
 
   @Column({ type: "decimal", precision: 10, scale: 2 })
@@ -33,7 +33,7 @@ export class PaymentTransactionEntity {
   })
   status!: PaymentStatus;
 
-  @Column({ length: 255, nullable: true })
+  @Column({ type: "varchar", length: 255, nullable: true })
   checkoutUrl!: string | null;
 
   @Column({ type: "simple-json", nullable: true })

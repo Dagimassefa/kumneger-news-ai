@@ -1,18 +1,20 @@
+import { PublicSiteShell } from "@/components/reader/public-site-shell";
+
 const featuredStories = [
   {
-    category: "Politics",
+    category: "Editorial craft",
     title: "Deep reporting that gives readers context, not just headlines.",
     summary:
       "Build trust with explainers, investigations, and original interviews designed for mobile-first readers across Ethiopia and the diaspora."
   },
   {
-    category: "Business",
+    category: "Membership",
     title: "A subscription model designed around reader value.",
     summary:
       "Free access stays welcoming, premium access feels worth paying for, and editorial teams keep control of what should remain open."
   },
   {
-    category: "Culture",
+    category: "Publishing system",
     title: "A bilingual publishing stack ready for Amharic and English.",
     summary:
       "The platform foundation is structured for multilingual navigation, section pages, and digest-style storytelling from day one."
@@ -28,169 +30,167 @@ const trustPoints = [
 
 export default function HomePage() {
   return (
-    <main className="min-h-screen bg-[var(--color-ink)] text-[var(--color-paper)]">
-      <section className="relative overflow-hidden border-b border-white/10">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(228,182,77,0.22),_transparent_35%),radial-gradient(circle_at_bottom_right,_rgba(148,42,26,0.28),_transparent_32%)]" />
-        <div className="relative mx-auto flex max-w-7xl flex-col gap-16 px-6 py-8 lg:px-10 lg:py-10">
-          <header className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-            <div>
-              <p className="text-xs uppercase tracking-[0.35em] text-[var(--color-gold)]">
-                Kumneger Media
-              </p>
-              <h1 className="mt-3 max-w-3xl text-5xl font-semibold leading-tight text-balance lg:text-7xl">
+    <PublicSiteShell>
+      <main>
+        <section className="mx-auto max-w-7xl px-6 pb-10 pt-10 lg:px-10 lg:pt-14">
+          <div className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr]">
+            <div className="rounded-[2.25rem] border border-[var(--color-line)] bg-[linear-gradient(145deg,rgba(255,255,255,0.88),rgba(244,235,223,0.92))] p-8 shadow-[var(--shadow-strong)] lg:p-10">
+              <p className="section-label">Independent journalism, beautifully delivered</p>
+              <h1 className="display-font mt-5 max-w-4xl text-5xl leading-[0.96] text-balance text-[var(--color-ink)] lg:text-8xl">
                 Journalism with substance for readers who want more than the scroll.
               </h1>
-            </div>
-            <div className="max-w-sm space-y-4 text-sm leading-7 text-[var(--color-mist)]">
-              <p>
-                Built for independent reporting, deeper analysis, and a reader-supported future.
+              <p className="mt-6 max-w-2xl text-base leading-8 text-[var(--color-ink-muted)]">
+                Kumneger Media pairs premium reporting, thoughtful membership design, and a polished
+                reading experience built for trust, depth, and daily habit.
               </p>
-              <div className="flex flex-wrap gap-3">
+
+              <div className="mt-8 flex flex-wrap gap-3">
                 <a
-                  className="rounded-full bg-[var(--color-gold)] px-5 py-3 text-sm font-medium text-[var(--color-ink)] transition hover:bg-[var(--color-gold-soft)]"
-                  href="#subscription"
-                >
-                  Launch Subscriber Access
-                </a>
-                <a
-                  className="rounded-full border border-[var(--color-gold)]/30 px-5 py-3 text-sm font-medium text-[var(--color-gold-soft)] transition hover:bg-[var(--color-gold)]/10"
-                  href="/editorial"
-                >
-                  Open Editorial CMS
-                </a>
-                <a
-                  className="rounded-full border border-white/20 px-5 py-3 text-sm font-medium text-white transition hover:border-white/40 hover:bg-white/5"
+                  className="rounded-full bg-[var(--color-accent)] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[var(--color-accent-strong)]"
                   href="/stories"
                 >
-                  Browse Stories
+                  Browse the latest stories
                 </a>
                 <a
-                  className="rounded-full border border-white/20 px-5 py-3 text-sm font-medium text-white transition hover:border-white/40 hover:bg-white/5"
-                  href="#roadmap"
+                  className="rounded-full border border-[var(--color-line-strong)] px-6 py-3 text-sm font-semibold text-[var(--color-ink)] transition hover:bg-white"
+                  href="#subscription"
                 >
-                  View Roadmap
+                  See membership design
+                </a>
+                <a
+                  className="rounded-full border border-[var(--color-line)] bg-white/70 px-6 py-3 text-sm font-semibold text-[var(--color-ink-muted)] transition hover:border-[var(--color-line-strong)] hover:text-[var(--color-ink)]"
+                  href="/editorial"
+                >
+                  Open editorial workspace
                 </a>
               </div>
             </div>
-          </header>
 
-          <div className="grid gap-10 lg:grid-cols-[1.35fr_0.9fr]">
-            <div className="rounded-[2rem] border border-white/10 bg-white/6 p-6 backdrop-blur-sm lg:p-8">
-              <p className="text-sm uppercase tracking-[0.3em] text-[var(--color-gold)]">
-                Reader Experience
-              </p>
-              <div className="mt-6 grid gap-6 sm:grid-cols-3">
-                <article className="rounded-3xl bg-black/25 p-5">
-                  <p className="text-xs uppercase tracking-[0.2em] text-[var(--color-gold-soft)]">
-                    Homepage
-                  </p>
-                  <p className="mt-3 text-xl font-medium">Curated top stories plus personalized slots.</p>
-                </article>
-                <article className="rounded-3xl bg-black/25 p-5">
-                  <p className="text-xs uppercase tracking-[0.2em] text-[var(--color-gold-soft)]">
-                    Paywall
-                  </p>
-                  <p className="mt-3 text-xl font-medium">Soft meter that converts without punishing loyalty.</p>
-                </article>
-                <article className="rounded-3xl bg-black/25 p-5">
-                  <p className="text-xs uppercase tracking-[0.2em] text-[var(--color-gold-soft)]">
-                    CMS
-                  </p>
-                  <p className="mt-3 text-xl font-medium">Editorial workflow built for speed and control.</p>
-                </article>
+            <aside className="space-y-6">
+              <div className="rounded-[2rem] border border-[var(--color-line)] bg-[var(--color-surface)] p-7 shadow-[var(--shadow-soft)]">
+                <p className="section-label">Reader experience</p>
+                <div className="mt-6 grid gap-4">
+                  {[
+                    "Curated homepage with stronger story hierarchy",
+                    "Soft paywall that respects loyalty and previous reads",
+                    "Editorial workflow ready for review and publish"
+                  ].map((item) => (
+                    <div
+                      key={item}
+                      className="rounded-[1.5rem] border border-[var(--color-line)] bg-white/75 p-4 text-sm leading-7 text-[var(--color-ink-muted)]"
+                    >
+                      {item}
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
 
-            <aside className="rounded-[2rem] border border-[var(--color-gold)]/30 bg-[linear-gradient(180deg,rgba(228,182,77,0.14),rgba(14,18,24,0.9))] p-6 lg:p-8">
-              <p className="text-sm uppercase tracking-[0.3em] text-[var(--color-gold)]">
-                Mission Fit
-              </p>
-              <p className="mt-5 text-2xl font-medium leading-tight">
-                A modern publishing platform for public-interest media, premium analysis, and loyal community readership.
-              </p>
-              <ul className="mt-6 space-y-4 text-sm leading-7 text-[var(--color-mist)]">
-                {trustPoints.map((item) => (
-                  <li key={item} className="flex items-start gap-3">
-                    <span className="mt-2 h-2 w-2 rounded-full bg-[var(--color-gold)]" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
+              <div className="rounded-[2rem] border border-[var(--color-line)] bg-[linear-gradient(180deg,rgba(41,90,86,0.9),rgba(28,55,52,0.95))] p-7 text-white shadow-[var(--shadow-soft)]">
+                <p className="text-sm uppercase tracking-[0.3em] text-white/70">Mission fit</p>
+                <p className="display-font mt-4 text-4xl leading-tight">
+                  A modern platform for public-interest reporting and loyal membership growth.
+                </p>
+                <ul className="mt-6 space-y-4 text-sm leading-7 text-white/78">
+                  {trustPoints.map((item) => (
+                    <li key={item} className="flex items-start gap-3">
+                      <span className="mt-2 h-2 w-2 rounded-full bg-[var(--color-accent-soft)]" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </aside>
           </div>
-        </div>
-      </section>
 
-      <section className="mx-auto max-w-7xl px-6 py-18 lg:px-10" id="roadmap">
-        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <div className="max-w-2xl">
-            <p className="text-sm uppercase tracking-[0.3em] text-[var(--color-gold)]">
-              What We&apos;re Building
-            </p>
-            <h2 className="mt-3 text-3xl font-semibold lg:text-5xl">
-              The MVP starts with publishing quality and revenue clarity.
-            </h2>
-          </div>
-          <p className="max-w-xl text-sm leading-7 text-[var(--color-mist)]">
-            We&apos;re sequencing the build around editorial operations first, then reader identity, then monetization, so each layer lands on something usable.
-          </p>
-        </div>
-
-        <div className="mt-10 grid gap-6 lg:grid-cols-3">
-          {featuredStories.map((story) => (
-            <article
-              key={story.category}
-              className="rounded-[1.75rem] border border-white/10 bg-[var(--color-panel)] p-6"
-            >
-              <p className="text-xs uppercase tracking-[0.25em] text-[var(--color-rust)]">
-                {story.category}
-              </p>
-              <h3 className="mt-4 text-2xl font-medium leading-tight">{story.title}</h3>
-              <p className="mt-4 text-sm leading-7 text-[var(--color-mist)]">{story.summary}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section className="border-y border-white/10 bg-[var(--color-panel)]/55" id="subscription">
-        <div className="mx-auto grid max-w-7xl gap-10 px-6 py-18 lg:grid-cols-[1.15fr_0.85fr] lg:px-10">
-          <div>
-            <p className="text-sm uppercase tracking-[0.3em] text-[var(--color-gold)]">
-              Subscription Vision
-            </p>
-            <h2 className="mt-4 text-3xl font-semibold lg:text-5xl">
-              Let readers sample freely, then invite them into membership with real value.
-            </h2>
-            <p className="mt-5 max-w-2xl text-sm leading-8 text-[var(--color-mist)]">
-              The MVP is designed around a metered model: promotional stories stay open, premium work stays protected, and previously read articles remain accessible after the free quota is exhausted.
-            </p>
-          </div>
-
-          <div className="rounded-[2rem] border border-white/10 bg-black/20 p-6">
-            <div className="flex items-center justify-between border-b border-white/10 pb-4">
-              <div>
-                <p className="text-xs uppercase tracking-[0.2em] text-[var(--color-gold-soft)]">
-                  Preview Plan
+          <div className="mt-8 grid gap-4 md:grid-cols-3">
+            {[
+              { value: "05", label: "Free monthly premium reads" },
+              { value: "24h", label: "Fast editorial response cycles" },
+              { value: "2x", label: "Stronger premium conversion paths" }
+            ].map((item) => (
+              <article
+                key={item.label}
+                className="rounded-[1.75rem] border border-[var(--color-line)] bg-white/72 p-6 shadow-[var(--shadow-soft)]"
+              >
+                <p className="display-font text-5xl text-[var(--color-ink)]">{item.value}</p>
+                <p className="mt-3 text-sm uppercase tracking-[0.18em] text-[var(--color-ink-soft)]">
+                  {item.label}
                 </p>
-                <p className="mt-2 text-2xl font-semibold">Digital Member</p>
-              </div>
-              <p className="text-sm text-[var(--color-mist)]">Monthly or Annual</p>
-            </div>
-            <div className="space-y-4 py-6 text-sm leading-7 text-[var(--color-mist)]">
-              <p>Unlimited premium stories</p>
-              <p>Saved reading history with reader consent</p>
-              <p>Personalized homepage and newsletter eligibility</p>
-              <p>Payment support via Chapa for cards and mobile money</p>
-            </div>
-            <a
-              className="inline-flex rounded-full bg-white px-5 py-3 text-sm font-medium text-[var(--color-ink)] transition hover:bg-[var(--color-paper)]"
-              href="mailto:team@kumnegermedia.com"
-            >
-              Start Subscription Setup
-            </a>
+              </article>
+            ))}
           </div>
-        </div>
-      </section>
-    </main>
+        </section>
+
+        <section className="mx-auto max-w-7xl px-6 py-10 lg:px-10" id="roadmap">
+          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+            <div className="max-w-3xl">
+              <p className="section-label">What we are building</p>
+              <h2 className="display-font mt-4 text-4xl leading-tight text-[var(--color-ink)] lg:text-6xl">
+                The product foundation starts with editorial quality and revenue clarity.
+              </h2>
+            </div>
+            <p className="max-w-xl text-sm leading-7 text-[var(--color-ink-muted)]">
+              The roadmap prioritizes newsroom operations first, then reader identity, then monetization,
+              so every new layer lands on a usable and professional core.
+            </p>
+          </div>
+
+          <div className="mt-10 grid gap-6 lg:grid-cols-3">
+            {featuredStories.map((story) => (
+              <article
+                key={story.category}
+                className="rounded-[2rem] border border-[var(--color-line)] bg-[var(--color-surface)] p-7 shadow-[var(--shadow-soft)]"
+              >
+                <p className="text-xs uppercase tracking-[0.24em] text-[var(--color-accent)]">
+                  {story.category}
+                </p>
+                <h3 className="display-font mt-4 text-3xl leading-tight text-[var(--color-ink)]">
+                  {story.title}
+                </h3>
+                <p className="mt-4 text-sm leading-7 text-[var(--color-ink-muted)]">{story.summary}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="mx-auto max-w-7xl px-6 py-10 lg:px-10" id="subscription">
+          <div className="grid gap-8 lg:grid-cols-[1.05fr_0.95fr]">
+            <div className="rounded-[2.25rem] border border-[var(--color-line)] bg-[linear-gradient(180deg,rgba(255,255,255,0.84),rgba(238,230,217,0.96))] p-8 shadow-[var(--shadow-soft)] lg:p-10">
+              <p className="section-label">Membership vision</p>
+              <h2 className="display-font mt-4 text-4xl leading-tight text-[var(--color-ink)] lg:text-6xl">
+                Let readers sample freely, then invite them into membership with real value.
+              </h2>
+              <p className="mt-5 max-w-2xl text-sm leading-8 text-[var(--color-ink-muted)]">
+                The metered model protects premium reporting without making the site feel hostile.
+                Promotional stories stay open, premium work stays protected, and previously read
+                articles remain accessible after the free quota is exhausted.
+              </p>
+            </div>
+
+            <div className="rounded-[2.25rem] border border-[var(--color-line)] bg-[var(--color-ink)] p-8 text-white shadow-[var(--shadow-strong)] lg:p-10">
+              <div className="flex items-center justify-between border-b border-white/10 pb-5">
+                <div>
+                  <p className="text-xs uppercase tracking-[0.2em] text-white/60">Preview plan</p>
+                  <p className="display-font mt-2 text-4xl">Digital Member</p>
+                </div>
+                <p className="text-sm text-white/65">Monthly or annual</p>
+              </div>
+              <div className="space-y-4 py-6 text-sm leading-7 text-white/78">
+                <p>Unlimited premium stories and commentary</p>
+                <p>Saved reading history with reader consent</p>
+                <p>Personalized homepage and digest eligibility</p>
+                <p>Payment support via Chapa for cards and mobile money</p>
+              </div>
+              <a
+                className="inline-flex rounded-full bg-white px-5 py-3 text-sm font-semibold text-[var(--color-ink)] transition hover:bg-[var(--color-background)]"
+                href="mailto:team@kumnegermedia.com"
+              >
+                Start subscription setup
+              </a>
+            </div>
+          </div>
+        </section>
+      </main>
+    </PublicSiteShell>
   );
 }

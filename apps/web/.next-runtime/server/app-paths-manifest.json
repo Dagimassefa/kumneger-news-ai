@@ -1,0 +1,4 @@
+{
+  "/editorial/page": "app/editorial/page.js",
+  "/editorial/login/page": "app/editorial/login/page.js"
+}

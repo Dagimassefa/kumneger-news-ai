@@ -1,4 +1,4 @@
-import { getOrCreateReaderKey } from "./reader-session";
+import { getReaderKey } from "./reader-session";
 
 export type ReaderFeedArticle = {
   id: string;
@@ -80,7 +80,7 @@ export async function getReaderFeed() {
 }
 
 export async function getReaderHome() {
-  const readerKey = await getOrCreateReaderKey();
+  const readerKey = await getReaderKey();
   const query = `?readerKey=${encodeURIComponent(readerKey)}`;
   return fetchReader<ReaderHomeResponse>(`/home${query}`, {
     personalizationMode: "editorial_fallback",
@@ -91,7 +91,7 @@ export async function getReaderHome() {
 }
 
 export async function getReaderArticle(slug: string) {
-  const readerKey = await getOrCreateReaderKey();
+  const readerKey = await getReaderKey();
   const query = `?readerKey=${encodeURIComponent(readerKey)}`;
   return fetchReader<ReaderArticleResponse>(`/articles/${slug}${query}`, {
     article: {
