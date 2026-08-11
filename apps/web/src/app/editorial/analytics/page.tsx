@@ -19,6 +19,7 @@ export default async function EditorialAnalyticsPage() {
     <EditorialShell
       eyebrow="Analytics"
       title="Conversion, engagement, and content performance in one view."
+      currentPath="/editorial/analytics"
       user={session}
     >
       {isFallback ? (

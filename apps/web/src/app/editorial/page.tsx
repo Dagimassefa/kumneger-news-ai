@@ -118,6 +118,7 @@ export default async function EditorialDashboardPage() {
     <EditorialDashboardShell
       eyebrow="Phase 2 CMS"
       title="Editorial operations built for story velocity and control."
+      currentPath="/editorial"
       user={session}
     >
       {isFallback ? (

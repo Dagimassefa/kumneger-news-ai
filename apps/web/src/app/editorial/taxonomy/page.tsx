@@ -15,6 +15,7 @@ export default async function EditorialTaxonomyPage() {
     <EditorialShell
       eyebrow="Taxonomy"
       title="Categories, tags, and editorial placement rules."
+      currentPath="/editorial/taxonomy"
       user={session}
     >
       {isFallback ? (

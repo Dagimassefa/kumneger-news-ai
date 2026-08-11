@@ -49,44 +49,6 @@
       "static/chunks/61dca_@swc_helpers_cjs_e27e0aca._.js",
       "static/chunks/apps_web_e69f0d32._.js",
       "static/chunks/apps_web_6bec87d2._.js"
-    ],
-    "/page": [
-      "static/chunks/[root-of-the-server]__8c028502._.css",
-      "static/chunks/07bfb_next_dist_5b774996._.js",
-      "static/chunks/apps_web_src_app_layout_tsx_c590bdea._.js",
-      "static/chunks/[turbopack]_browser_dev_hmr-client_hmr-client_ts_203fba78._.js",
-      "static/chunks/07bfb_next_dist_compiled_ccb2b85f._.js",
-      "static/chunks/07bfb_next_dist_client_a8b4b55a._.js",
-      "static/chunks/07bfb_next_dist_516f3dfc._.js",
-      "static/chunks/61dca_@swc_helpers_cjs_e27e0aca._.js",
-      "static/chunks/apps_web_e69f0d32._.js",
-      "static/chunks/apps_web_6bec87d2._.js"
-    ],
-    "/stories/page": [
-      "static/chunks/[root-of-the-server]__8c028502._.css",
-      "static/chunks/07bfb_next_dist_5b774996._.js",
-      "static/chunks/apps_web_src_app_layout_tsx_c590bdea._.js",
-      "static/chunks/[turbopack]_browser_dev_hmr-client_hmr-client_ts_203fba78._.js",
-      "static/chunks/07bfb_next_dist_compiled_ccb2b85f._.js",
-      "static/chunks/07bfb_next_dist_client_a8b4b55a._.js",
-      "static/chunks/07bfb_next_dist_516f3dfc._.js",
-      "static/chunks/61dca_@swc_helpers_cjs_e27e0aca._.js",
-      "static/chunks/apps_web_e69f0d32._.js",
-      "static/chunks/apps_web_6bec87d2._.js"
-    ],
-    "/subscribe/page": [
-      "static/chunks/[root-of-the-server]__8c028502._.css",
-      "static/chunks/07bfb_next_dist_5b774996._.js",
-      "static/chunks/apps_web_src_app_layout_tsx_c590bdea._.js",
-      "static/chunks/_45bd30b9._.js",
-      "static/chunks/apps_web_src_app_subscribe_page_tsx_c1b5adc0._.js",
-      "static/chunks/[turbopack]_browser_dev_hmr-client_hmr-client_ts_203fba78._.js",
-      "static/chunks/07bfb_next_dist_compiled_ccb2b85f._.js",
-      "static/chunks/07bfb_next_dist_client_a8b4b55a._.js",
-      "static/chunks/07bfb_next_dist_516f3dfc._.js",
-      "static/chunks/61dca_@swc_helpers_cjs_e27e0aca._.js",
-      "static/chunks/apps_web_e69f0d32._.js",
-      "static/chunks/apps_web_6bec87d2._.js"
     ]
   }
 }
