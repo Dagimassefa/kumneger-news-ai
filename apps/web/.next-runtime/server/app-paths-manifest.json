@@ -1,6 +1,0 @@
-{
-  "/editorial/articles/page": "app/editorial/articles/page.js",
-  "/editorial/login/page": "app/editorial/login/page.js",
-  "/editorial/page": "app/editorial/page.js",
-  "/editorial/taxonomy/page": "app/editorial/taxonomy/page.js"
-}

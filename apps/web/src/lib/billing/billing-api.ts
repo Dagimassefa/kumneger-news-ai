@@ -1,3 +1,5 @@
+import { getEditorialToken } from "../editorial-session";
+
 export type BillingPlan = {
   id: string;
   code: string;
@@ -9,13 +11,35 @@ export type BillingPlan = {
   isActive: boolean;
 };
 
+export type BillingSubscription = {
+  id: string;
+  readerEmail: string;
+  readerName: string;
+  status: string;
+  digestOptIn: boolean;
+  digestFrequency: "daily" | "weekly";
+  startsAt: string | null;
+  expiresAt: string | null;
+  nextBillingAt: string | null;
+  notes: string | null;
+  plan: BillingPlan;
+  createdAt: string;
+  updatedAt: string;
+};
+
 function getApiBaseUrl() {
   return process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 }
 
 async function fetchBilling<T>(path: string, fallback: T) {
   try {
+    const token = await getEditorialToken();
     const response = await fetch(`${getApiBaseUrl()}/api/billing${path}`, {
+      headers: token
+        ? {
+            Authorization: `Bearer ${token}`
+          }
+        : undefined,
       cache: "no-store"
     });
 
@@ -73,4 +97,8 @@ export async function getBillingTransaction(txRef: string) {
       }
     }
   });
+}
+
+export async function getBillingSubscriptions() {
+  return fetchBilling<BillingSubscription[]>("/subscriptions", []);
 }

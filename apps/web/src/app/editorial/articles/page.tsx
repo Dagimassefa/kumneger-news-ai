@@ -13,11 +13,13 @@ function formatUpdatedAt(value: string) {
 export default async function EditorialArticlesPage({
   searchParams
 }: {
-  searchParams?: Promise<{ search?: string }>;
+  searchParams?: Promise<{ search?: string; updated?: string; created?: string }>;
 }) {
   const session = await requireEditorialSession();
   const resolvedSearchParams = searchParams ? await searchParams : undefined;
   const search = resolvedSearchParams?.search?.trim();
+  const showCreated = resolvedSearchParams?.created === "1";
+  const showUpdated = resolvedSearchParams?.updated === "1";
   const { data: liveArticles, isFallback } = await getCmsArticles(search);
   const articles =
     liveArticles.length > 0
@@ -38,11 +40,41 @@ export default async function EditorialArticlesPage({
     <EditorialShell
       eyebrow="Article Desk"
       title="Manage drafts, reviews, scheduling, and premium flags."
+      summary="This is the operating desk for stories. Open any article to edit it, move it through workflow, or update placement and access."
+      currentPath="/editorial/articles"
+      actions={
+        <>
+          <a
+            href="/editorial/articles/new"
+            className="rounded-full bg-[var(--color-gold)] px-5 py-3 text-sm font-medium text-[var(--color-ink)] transition hover:bg-[var(--color-gold-soft)]"
+          >
+            New article
+          </a>
+          <a
+            href="/editorial/taxonomy"
+            className="rounded-full border border-white/12 px-5 py-3 text-sm text-[var(--color-mist)] transition hover:border-white/25 hover:text-[var(--color-paper)]"
+          >
+            Manage taxonomy
+          </a>
+        </>
+      }
       user={session}
     >
+      {showCreated ? (
+        <div className="mb-6 rounded-[1.5rem] border border-emerald-400/25 bg-emerald-300/10 px-5 py-4 text-sm text-[var(--color-paper)]">
+          Article draft created successfully.
+        </div>
+      ) : null}
+
+      {showUpdated ? (
+        <div className="mb-6 rounded-[1.5rem] border border-emerald-400/25 bg-emerald-300/10 px-5 py-4 text-sm text-[var(--color-paper)]">
+          Article updated successfully.
+        </div>
+      ) : null}
+
       {isFallback ? (
         <div className="mb-6 rounded-3xl border border-[var(--color-gold)]/25 bg-[rgba(228,182,77,0.08)] px-5 py-4 text-sm text-[var(--color-mist)]">
-          Live article reads are not available yet, so this table is showing preview content. Once the API and database are up, this page will hydrate from `/api/cms/articles`.
+          Live article reads are not available yet, so this desk is showing preview content. Once the API and database are up, this page will hydrate from `/api/cms/articles`.
         </div>
       ) : null}
 
@@ -56,8 +88,8 @@ export default async function EditorialArticlesPage({
             <span className="rounded-full border border-white/10 px-4 py-2">
               {search ? `Search: ${search}` : "Search by headline, tag, or author"}
             </span>
-            <span className="rounded-full border border-white/10 px-4 py-2">Filter by status or access</span>
-            <span className="rounded-full border border-white/10 px-4 py-2">Feature and pin controls</span>
+            <span className="rounded-full border border-white/10 px-4 py-2">Open any row to edit and publish</span>
+            <span className="rounded-full border border-white/10 px-4 py-2">Create in /editorial/articles/new</span>
           </div>
         </div>
 
@@ -75,11 +107,16 @@ export default async function EditorialArticlesPage({
               </tr>
             </thead>
             <tbody>
-              {editorialArticles.map((article) => (
+              {articles.map((article) => (
                 <tr key={article.id} className="bg-black/20">
                   <td className="rounded-l-3xl px-4 py-4">
                     <div>
-                      <p className="font-medium text-[var(--color-paper)]">{article.headline}</p>
+                      <a
+                        href={`/editorial/articles/${article.id}`}
+                        className="font-medium text-[var(--color-paper)] underline-offset-4 transition hover:text-[var(--color-gold-soft)] hover:underline"
+                      >
+                        {article.headline}
+                      </a>
                       <p className="mt-2 text-xs uppercase tracking-[0.2em] text-[var(--color-gold-soft)]">
                         {article.featured ? "Featured placement enabled" : "Standard placement"}
                       </p>

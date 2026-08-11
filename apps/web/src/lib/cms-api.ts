@@ -122,6 +122,10 @@ export async function getCmsArticles(search?: string) {
   return fetchCms<CmsArticle[]>(`/articles${query}`, []);
 }
 
+export async function getCmsArticle(id: string) {
+  return fetchCms<CmsArticle | null>(`/articles/${encodeURIComponent(id)}`, null);
+}
+
 export async function getCmsCategories() {
   return fetchCms<CmsCategory[]>("/categories", []);
 }

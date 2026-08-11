@@ -16,7 +16,16 @@ const navGroups = [
   },
   {
     label: "Insights",
-    items: [{ href: "/editorial/analytics", label: "Analytics", description: "Audience and revenue signals" }]
+    items: [
+      { href: "/editorial/analytics", label: "Analytics", description: "Audience and revenue signals" },
+      { href: "/editorial/billing", label: "Billing", description: "Subscriptions and overrides" }
+    ]
+  },
+  {
+    label: "Access",
+    items: [
+      { href: "/editorial/setup", label: "Setup", description: "Bootstrap admin and register users" }
+    ]
   }
 ];
 
