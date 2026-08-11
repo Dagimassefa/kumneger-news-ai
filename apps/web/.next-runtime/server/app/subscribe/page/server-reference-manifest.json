@@ -1,0 +1,16 @@
+{
+  "node": {
+    "6048672e6e7149219738bd05040791440e7a442022": {
+      "workers": {
+        "app/subscribe/page": {
+          "moduleId": "[project]/apps/web/.next-internal/server/app/subscribe/page/actions.js { ACTIONS_MODULE0 => \"[project]/apps/web/src/app/subscribe/actions.ts [app-rsc] (ecmascript)\" } [app-rsc] (server actions loader, ecmascript)",
+          "async": false
+        }
+      },
+      "layer": {
+        "app/subscribe/page": "action-browser"
+      }
+    }
+  },
+  "edge": {}
+}

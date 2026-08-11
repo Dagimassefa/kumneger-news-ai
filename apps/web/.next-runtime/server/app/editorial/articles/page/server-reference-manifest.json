@@ -1,0 +1,16 @@
+{
+  "node": {
+    "00ca12b89af2c94ba1dc943f1b4a4d531f14123103": {
+      "workers": {
+        "app/editorial/articles/page": {
+          "moduleId": "[project]/apps/web/.next-internal/server/app/editorial/articles/page/actions.js { ACTIONS_MODULE0 => \"[project]/apps/web/src/app/editorial/actions.ts [app-rsc] (ecmascript)\" } [app-rsc] (server actions loader, ecmascript)",
+          "async": false
+        }
+      },
+      "layer": {
+        "app/editorial/articles/page": "rsc"
+      }
+    }
+  },
+  "edge": {}
+}

@@ -1,0 +1,36 @@
+
+> @kumneger/web@0.1.0 dev C:\Users\muluh\Downloads\kumneger-media\apps\web
+> next dev --turbopack --hostname 127.0.0.1 --port 3200
+
+   ▲ Next.js 15.3.2 (Turbopack)
+   - Local:        http://127.0.0.1:3200
+   - Network:      http://127.0.0.1:3200
+
+ ✓ Starting...
+Creating turbopack project {
+  dir: 'C:\\Users\\muluh\\Downloads\\kumneger-media\\apps\\web',
+  testMode: true
+}
+ ✓ Compiled middleware in 355ms
+ ✓ Ready in 3.3s
+ ○ Compiling / ...
+ ✓ Compiled / in 5.7s
+ GET / 200 in 7558ms
+ GET / 200 in 1465ms
+ ○ Compiling /subscribe ...
+ ✓ Compiled /subscribe in 4.4s
+ GET /subscribe 200 in 7434ms
+ GET / 200 in 1989ms
+ ○ Compiling /stories ...
+ ✓ Compiled /stories in 3.9s
+ GET /stories 200 in 7350ms
+ GET /subscribe 200 in 1542ms
+ GET /stories 200 in 1288ms
+ ○ Compiling /editorial ...
+ ✓ Compiled /editorial in 3.9s
+ GET /editorial 307 in 6476ms
+ ○ Compiling /editorial/login ...
+ ✓ Compiled /editorial/login in 3.3s
+ GET /editorial/login 200 in 6669ms
+ POST /editorial/login 200 in 1275ms
+[?25h

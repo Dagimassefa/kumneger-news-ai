@@ -1,4 +1,9 @@
 {
+  "/editorial/articles/page": "app/editorial/articles/page.js",
+  "/editorial/login/page": "app/editorial/login/page.js",
   "/editorial/page": "app/editorial/page.js",
-  "/editorial/login/page": "app/editorial/login/page.js"
+  "/editorial/taxonomy/page": "app/editorial/taxonomy/page.js",
+  "/page": "app/page.js",
+  "/stories/page": "app/stories/page.js",
+  "/subscribe/page": "app/subscribe/page.js"
 }

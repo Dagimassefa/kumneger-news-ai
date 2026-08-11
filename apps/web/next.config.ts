@@ -1,10 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  distDir: ".next-runtime",
-  experimental: {
-    typedRoutes: true
-  }
+  distDir: ".next-runtime"
 };
 
 export default nextConfig;
