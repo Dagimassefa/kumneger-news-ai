@@ -41,25 +41,25 @@ export default async function EditorialDashboardPage() {
     {
       label: "Total articles",
       value: String(articles.length),
-      note: formatStatNote(isFallback, "Showing local preview data", "Live CMS inventory"),
+      note: formatStatNote(isFallback, "Preview dataset loaded", "Tracked in the live CMS"),
       accent: "Library"
     },
     {
       label: "In review",
       value: String(statusCounts.in_review ?? 0),
-      note: formatStatNote(isFallback, "API offline or database unavailable", "Awaiting editor action"),
+      note: formatStatNote(isFallback, "Waiting on a live review queue", "Requires editor decision"),
       accent: "Review"
     },
     {
       label: "Scheduled",
       value: String(statusCounts.scheduled ?? 0),
-      note: formatStatNote(isFallback, "No live publish queue detected", "Stories queued for timed release"),
+      note: formatStatNote(isFallback, "No live publishing schedule detected", "Ready for timed release"),
       accent: "Queue"
     },
     {
       label: "Featured stories",
       value: String(articles.filter((article) => article.featured || article.pinned).length),
-      note: formatStatNote(isFallback, "Preview mode active", "Homepage and section placement"),
+      note: formatStatNote(isFallback, "Placement is shown from preview data", "Placed on homepage or key sections"),
       accent: "Homepage"
     }
   ];
@@ -101,11 +101,11 @@ export default async function EditorialDashboardPage() {
 
   const dashboardSignals = [
     {
-      label: "Workflow states",
+      label: "Workflow stages",
       value: String(workflow.length || 1)
     },
     {
-      label: "Categories",
+      label: "Sections",
       value: String(categories.length || taxonomyHighlights.categories.length)
     },
     {
@@ -116,14 +116,15 @@ export default async function EditorialDashboardPage() {
 
   return (
     <EditorialDashboardShell
-      eyebrow="Phase 2 CMS"
-      title="Editorial operations built for story velocity and control."
+      eyebrow="Newsroom desk"
+      title="Run the newsroom from one clear editorial workspace."
       currentPath="/editorial"
       user={session}
+      summary="Track story flow, review pressure, publishing readiness, and taxonomy coverage without bouncing between half-finished screens."
     >
       {isFallback ? (
         <div className="mb-6 rounded-[1.5rem] border border-[var(--color-gold)]/25 bg-[rgba(228,182,77,0.08)] px-5 py-4 text-sm text-[var(--color-mist)]">
-          The editorial UI is in preview mode because the CMS API is not reachable yet. Start the Nest API and connect the database to see live content here.
+          You are viewing preview data because the CMS API is not connected yet. Start the Nest API and the database to populate this dashboard with live newsroom activity.
         </div>
       ) : null}
 
@@ -133,19 +134,18 @@ export default async function EditorialDashboardPage() {
             <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
               <div>
                 <p className="text-sm uppercase tracking-[0.28em] text-[var(--color-gold)]">
-                  Newsroom overview
+                  Operations snapshot
                 </p>
-                <h2 className="mt-3 text-3xl font-semibold">Today&apos;s editorial snapshot</h2>
+                <h2 className="mt-3 text-3xl font-semibold">Today&apos;s newsroom picture</h2>
                 <p className="mt-3 max-w-2xl text-sm leading-7 text-[var(--color-mist)]">
-                  Keep the operation readable at a glance with clearer status counts, publish
-                  pressure, and homepage placement signals.
+                  See what is moving, what is blocked, and what is ready to publish in one pass.
                 </p>
               </div>
               <a
                 href="/editorial/articles"
-                className="inline-flex rounded-full bg-[var(--color-gold)] px-5 py-3 text-sm font-medium text-[var(--color-ink)] transition hover:bg-[var(--color-gold-soft)]"
+                className="inline-flex shrink-0 items-center rounded-full bg-[var(--color-gold)] px-5 py-3 text-sm font-medium text-[var(--color-ink)] transition hover:bg-[var(--color-gold-soft)]"
               >
-                Open article desk
+                Open articles
               </a>
             </div>
 
@@ -172,7 +172,14 @@ export default async function EditorialDashboardPage() {
           <div className="mt-5 space-y-3">
             {(recentlyUpdated.length > 0
               ? recentlyUpdated
-              : [{ id: "empty", headline: "No article activity yet", status: "Waiting", updatedAt: "Today" }]
+              : [
+                  {
+                    id: "empty",
+                    headline: "No recent editorial changes yet",
+                    status: "Standby",
+                    updatedAt: "Today"
+                  }
+                ]
             ).map((item) => (
               <div key={item.id} className="rounded-[1.25rem] border border-white/10 bg-black/15 p-4">
                 <p className="text-sm font-medium text-[var(--color-paper)]">{item.headline}</p>
@@ -209,10 +216,10 @@ export default async function EditorialDashboardPage() {
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div>
               <p className="text-sm uppercase tracking-[0.28em] text-[var(--color-gold)]">Workflow</p>
-              <h2 className="mt-3 text-2xl font-semibold">Draft to publish pipeline</h2>
+              <h2 className="mt-3 text-2xl font-semibold">Draft-to-publish pipeline</h2>
             </div>
             <div className="rounded-full border border-white/10 px-4 py-2 text-sm text-[var(--color-mist)]">
-              {articles.length} active records
+              {articles.length} active {articles.length === 1 ? "story" : "stories"}
             </div>
           </div>
 
@@ -226,7 +233,7 @@ export default async function EditorialDashboardPage() {
                   </span>
                 </div>
                 <div className="mt-4 space-y-3">
-                  {(column.items.length > 0 ? column.items : ["No stories in this state yet"]).map((item) => (
+                  {(column.items.length > 0 ? column.items : ["No stories in this stage yet"]).map((item) => (
                     <div
                       key={item}
                       className="rounded-2xl border border-white/8 bg-white/4 p-3 text-sm leading-6 text-[var(--color-mist)]"
@@ -241,11 +248,11 @@ export default async function EditorialDashboardPage() {
         </div>
 
         <aside className="rounded-[2rem] border border-[var(--color-gold)]/20 bg-[linear-gradient(180deg,rgba(200,139,74,0.18),rgba(21,28,33,0.95))] p-6 shadow-[var(--shadow-soft)]">
-          <p className="text-sm uppercase tracking-[0.28em] text-[var(--color-gold)]">Taxonomy and AI</p>
-          <h2 className="mt-3 text-2xl font-semibold">Classification support for editors</h2>
+          <p className="text-sm uppercase tracking-[0.28em] text-[var(--color-gold)]">Taxonomy support</p>
+          <h2 className="mt-3 text-2xl font-semibold">Keep classification consistent</h2>
 
           <div className="mt-6 rounded-[1.5rem] border border-white/10 bg-black/12 p-4">
-            <p className="text-sm text-[var(--color-mist)]">Core categories</p>
+            <p className="text-sm text-[var(--color-mist)]">Core sections</p>
             <div className="mt-3 flex flex-wrap gap-2">
               {(categories.length > 0
                 ? categories.map((category) => category.name)
@@ -262,7 +269,7 @@ export default async function EditorialDashboardPage() {
           </div>
 
           <div className="mt-4 rounded-[1.5rem] border border-white/10 bg-black/12 p-4">
-            <p className="text-sm text-[var(--color-mist)]">Current AI tag suggestions</p>
+            <p className="text-sm text-[var(--color-mist)]">Suggested tags</p>
             <div className="mt-3 space-y-3">
               {suggestionPool.map((item) => (
                 <div key={item} className="rounded-2xl border border-white/8 bg-black/16 p-4 text-sm text-[var(--color-paper)]">

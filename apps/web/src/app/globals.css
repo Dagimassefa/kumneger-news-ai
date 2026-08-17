@@ -128,3 +128,36 @@ a {
 .story-prose p + p {
   margin-top: 1.25rem;
 }
+
+.editorial-scroll {
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(231, 193, 143, 0.6) rgba(255, 255, 255, 0.06);
+}
+
+.editorial-scroll::-webkit-scrollbar {
+  width: 12px;
+}
+
+.editorial-scroll::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 999px;
+}
+
+.editorial-scroll::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(231, 193, 143, 0.78), rgba(200, 139, 74, 0.62));
+  background-clip: padding-box;
+  min-height: 48px;
+}
+
+.editorial-scroll::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, rgba(246, 223, 184, 0.88), rgba(214, 155, 87, 0.74));
+  background-clip: padding-box;
+}
+
+.editorial-fade-scroll {
+  mask-image: linear-gradient(180deg, transparent 0, black 24px, black calc(100% - 24px), transparent 100%);
+}
