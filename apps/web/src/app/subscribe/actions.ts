@@ -20,8 +20,11 @@ export async function createCheckoutSession(
     lastName: String(formData.get("lastName") ?? "").trim(),
     email: String(formData.get("email") ?? "").trim(),
     phoneNumber: String(formData.get("phoneNumber") ?? "").trim(),
-    referralCode: String(formData.get("referralCode") ?? "").trim()
+    referralCode: String(formData.get("referralCode") ?? "").trim(),
+    password: String(formData.get("password") ?? "")
   };
+
+  let checkoutUrl: string;
 
   try {
     const response = await fetch(`${getApiBaseUrl()}/api/billing/checkout`, {
@@ -46,10 +49,12 @@ export async function createCheckoutSession(
       };
     }
 
-    redirect(result.checkoutUrl);
+    checkoutUrl = result.checkoutUrl;
   } catch {
     return {
       error: "Billing service is unreachable. Make sure the API is running."
     };
   }
+
+  redirect(checkoutUrl);
 }

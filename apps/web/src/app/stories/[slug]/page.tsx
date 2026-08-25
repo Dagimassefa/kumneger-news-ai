@@ -48,6 +48,16 @@ export default async function StoryPage({
             </div>
           </div>
 
+          {article.heroImageUrl ? (
+            <div className="mt-8 overflow-hidden rounded-[1.75rem] border border-[var(--color-line)]">
+              <img
+                src={article.heroImageUrl}
+                alt={article.headline}
+                className="max-h-[28rem] w-full object-cover"
+              />
+            </div>
+          ) : null}
+
           <div className="mt-10 grid gap-8 lg:grid-cols-[1.2fr_0.8fr]">
             <div className="space-y-6">
               <div className="story-prose rounded-[2rem] border border-[var(--color-line)] bg-[var(--color-surface-strong)] p-6 shadow-[var(--shadow-soft)] lg:p-8">
@@ -58,9 +68,11 @@ export default async function StoryPage({
 
               {access.allow ? (
                 <div className="rounded-[1.75rem] border border-[rgba(47,106,81,0.2)] bg-[var(--color-success-soft)] p-5 text-sm leading-7 text-[var(--color-success)]">
-                  {access.decision === "previously_read"
-                    ? "You can still access this story because you already opened it before hitting the meter."
-                    : "This story is currently available to you under the active access rules."}
+                  {access.decision === "active_subscriber"
+                    ? "Thanks for being a subscriber — you have unlimited access to this story."
+                    : access.decision === "previously_read"
+                      ? "You can still access this story because you already opened it before hitting the meter."
+                      : "This story is currently available to you under the active access rules."}
                 </div>
               ) : (
                 <div className="rounded-[1.75rem] border border-[rgba(161,76,47,0.18)] bg-[var(--color-warning-soft)] p-5 text-sm leading-7 text-[var(--color-accent)]">
@@ -86,6 +98,7 @@ export default async function StoryPage({
                         href={`/stories/${item.slug}`}
                         headline={item.headline}
                         summary={item.summary}
+                        heroImageUrl={item.heroImageUrl}
                       />
                     ))}
                   </div>
@@ -93,12 +106,14 @@ export default async function StoryPage({
               ) : null}
             </div>
 
-            <PaywallCard
-              message={access.paywallMessage}
-              used={access.used}
-              quota={access.quota}
-              remaining={access.remaining}
-            />
+            {access.decision !== "active_subscriber" ? (
+              <PaywallCard
+                message={access.paywallMessage}
+                used={access.used}
+                quota={access.quota}
+                remaining={access.remaining}
+              />
+            ) : null}
           </div>
         </article>
       </main>

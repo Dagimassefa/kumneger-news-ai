@@ -1,4 +1,5 @@
-import { getBillingTransaction } from "@/lib/billing/billing-api";
+import { PublicSiteShell } from "@/components/reader/public-site-shell";
+import { verifyBillingTransaction } from "@/lib/billing/billing-api";
 
 export default async function SubscribeReturnPage({
   searchParams
@@ -8,16 +9,16 @@ export default async function SubscribeReturnPage({
   const params = searchParams ? await searchParams : undefined;
   const txRef = params?.tx_ref ?? params?.trx_ref ?? "";
   const { data, isFallback } = txRef
-    ? await getBillingTransaction(txRef)
+    ? await verifyBillingTransaction(txRef)
     : {
         data: null,
         isFallback: true
       };
 
   return (
-    <main className="min-h-screen bg-[var(--color-ink)] text-[var(--color-paper)]">
-      <div className="mx-auto max-w-4xl px-6 py-12 lg:px-10">
-        <section className="rounded-[2rem] border border-white/10 bg-[var(--color-panel)] p-8 lg:p-10">
+    <PublicSiteShell>
+      <main className="mx-auto max-w-4xl px-6 pb-14 pt-10 lg:px-10 lg:pt-14">
+        <section className="rounded-[2rem] border border-[var(--color-gold)]/20 bg-[linear-gradient(180deg,rgba(83,66,27,0.92),rgba(23,29,37,0.97))] p-8 text-[var(--color-paper)] shadow-[var(--shadow-strong)] lg:p-10">
           <p className="text-xs uppercase tracking-[0.35em] text-[var(--color-gold)]">
             Payment Return
           </p>
@@ -76,7 +77,7 @@ export default async function SubscribeReturnPage({
             </a>
           </div>
         </section>
-      </div>
-    </main>
+      </main>
+    </PublicSiteShell>
   );
 }

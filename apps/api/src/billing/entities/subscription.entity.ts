@@ -27,6 +27,9 @@ export class SubscriptionEntity {
   @Column({ type: "varchar", length: 20, nullable: true })
   readerPhone!: string | null;
 
+  @Column({ type: "varchar", length: 255, nullable: true })
+  readerPasswordHash!: string | null;
+
   @Column({
     type: "enum",
     enum: SubscriptionStatus,

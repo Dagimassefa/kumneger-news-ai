@@ -18,6 +18,9 @@ export async function overrideSubscriptionStatus(formData: FormData) {
   const subscriptionId = String(formData.get("subscriptionId") ?? "").trim();
   const status = String(formData.get("status") ?? "").trim();
   const notes = String(formData.get("notes") ?? "").trim();
+  const returnPath = String(formData.get("returnPath") ?? "/editorial/billing").trim();
+
+  let succeeded = false;
 
   try {
     const response = await fetch(
@@ -36,13 +39,16 @@ export async function overrideSubscriptionStatus(formData: FormData) {
       }
     );
 
-    if (!response.ok) {
-      redirect("/editorial/billing?error=override");
-    }
+    succeeded = response.ok;
   } catch {
-    redirect("/editorial/billing?error=offline");
+    redirect(`${returnPath}?error=offline`);
+  }
+
+  if (!succeeded) {
+    redirect(`${returnPath}?error=override`);
   }
 
   revalidatePath("/editorial/billing");
-  redirect("/editorial/billing?updated=1");
+  revalidatePath(returnPath);
+  redirect(`${returnPath}?updated=1`);
 }

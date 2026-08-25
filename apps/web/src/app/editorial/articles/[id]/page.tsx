@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { EditorialShell } from "@/components/editorial/editorial-shell";
+import { ImageUploader } from "@/components/editorial/image-uploader";
 import { formatCmsLabel, getCmsArticle, getCmsCategories, getCmsTags } from "@/lib/cms-api";
 import { requireEditorialSession } from "@/lib/editorial-session";
 import { changeEditorialArticleStatus, updateEditorialArticle } from "./actions";
@@ -157,11 +158,10 @@ export default async function EditorialArticleDetailPage({
               />
             </div>
             <div className="md:col-span-2">
-              <label className="text-sm font-medium">Hero image URL</label>
-              <input
+              <ImageUploader
                 name="heroImageUrl"
-                defaultValue={article.heroImageUrl ?? ""}
-                className="mt-2 w-full rounded-[1rem] border border-white/10 bg-black/20 px-4 py-3 text-sm outline-none transition focus:border-[var(--color-gold)]/40"
+                label="Hero image"
+                defaultValue={article.heroImageUrl}
               />
             </div>
             <div>

@@ -1,7 +1,10 @@
+import { StatusBadge } from "@/components/editorial/status-badge";
 import { EditorialShell } from "@/components/editorial/editorial-shell";
-import { getBillingSubscriptions } from "@/lib/billing/billing-api";
+import { getBillingSubscriptions, getReaderDisplayName } from "@/lib/billing/billing-api";
 import { requireEditorialSession } from "@/lib/editorial-session";
 import { overrideSubscriptionStatus } from "./actions";
+
+const STATUS_OPTIONS = ["pending", "active", "past_due", "expired", "canceled"] as const;
 
 export default async function EditorialBillingPage({
   searchParams
@@ -38,65 +41,93 @@ export default async function EditorialBillingPage({
         </div>
       ) : null}
 
-      <section className="space-y-4">
-        {subscriptions.map((subscription) => (
-          <article
-            key={subscription.id}
-            className="rounded-[1.75rem] border border-white/10 bg-[var(--color-panel)] p-6"
-          >
-            <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-              <div>
-                <p className="text-sm uppercase tracking-[0.2em] text-[var(--color-gold-soft)]">
-                  {subscription.plan.name}
-                </p>
-                <h2 className="mt-2 text-2xl font-semibold">
-                  {subscription.readerName || subscription.readerEmail}
-                </h2>
-                <p className="mt-2 text-sm text-[var(--color-mist)]">
-                  {subscription.readerEmail}
-                </p>
-                <div className="mt-4 flex flex-wrap gap-3 text-sm text-[var(--color-mist)]">
-                  <span className="rounded-full border border-white/10 px-4 py-2">
-                    {subscription.status}
-                  </span>
-                  <span className="rounded-full border border-white/10 px-4 py-2">
-                    {subscription.plan.interval}
-                  </span>
-                  <span className="rounded-full border border-white/10 px-4 py-2">
-                    Digest: {subscription.digestFrequency}
-                  </span>
-                </div>
-              </div>
+      <section className="overflow-hidden rounded-[1.75rem] border border-white/10 bg-[var(--color-panel)]">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[860px] border-collapse text-left text-sm">
+            <thead>
+              <tr className="border-b border-white/10 text-xs uppercase tracking-[0.15em] text-[var(--color-mist)]">
+                <th className="px-6 py-4 font-medium">Reader</th>
+                <th className="px-6 py-4 font-medium">Plan</th>
+                <th className="px-6 py-4 font-medium">Status</th>
+                <th className="px-6 py-4 font-medium">Digest</th>
+                <th className="px-6 py-4 font-medium">Updated</th>
+                <th className="px-6 py-4 font-medium">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {subscriptions.map((subscription) => (
+                <tr key={subscription.id} className="border-b border-white/5 last:border-none">
+                  <td className="px-6 py-4 align-top">
+                    <p className="font-medium text-[var(--color-paper)]">
+                      {getReaderDisplayName(subscription) || subscription.readerEmail}
+                    </p>
+                    <p className="mt-1 text-xs text-[var(--color-mist)]">{subscription.readerEmail}</p>
+                  </td>
+                  <td className="px-6 py-4 align-top">
+                    <p className="text-[var(--color-paper)]">{subscription.plan.name}</p>
+                    <p className="mt-1 text-xs capitalize text-[var(--color-mist)]">
+                      {subscription.plan.interval}
+                    </p>
+                  </td>
+                  <td className="px-6 py-4 align-top">
+                    <StatusBadge tone={subscription.status as (typeof STATUS_OPTIONS)[number]}>
+                      {subscription.status.replaceAll("_", " ")}
+                    </StatusBadge>
+                  </td>
+                  <td className="px-6 py-4 align-top text-[var(--color-mist)]">
+                    {subscription.digestOptIn ? subscription.digestFrequency : "Off"}
+                  </td>
+                  <td className="px-6 py-4 align-top text-[var(--color-mist)]">
+                    {new Date(subscription.updatedAt).toLocaleDateString()}
+                  </td>
+                  <td className="px-6 py-4 align-top">
+                    <div className="flex flex-col gap-3">
+                      <form action={overrideSubscriptionStatus} className="flex items-center gap-2">
+                        <input type="hidden" name="subscriptionId" value={subscription.id} />
+                        <input type="hidden" name="returnPath" value="/editorial/billing" />
+                        <select
+                          name="status"
+                          defaultValue={subscription.status}
+                          className="rounded-full border border-white/10 bg-black/20 px-3 py-2 text-xs text-[var(--color-paper)] outline-none transition focus:border-[var(--color-gold)]/40"
+                        >
+                          {STATUS_OPTIONS.map((option) => (
+                            <option
+                              key={option}
+                              className="bg-[var(--color-panel)] text-[var(--color-paper)]"
+                              value={option}
+                            >
+                              {option.replaceAll("_", " ")}
+                            </option>
+                          ))}
+                        </select>
+                        <button
+                          type="submit"
+                          className="rounded-full bg-[var(--color-gold)] px-3 py-2 text-xs font-medium text-[var(--color-ink)] transition hover:bg-[var(--color-gold-soft)]"
+                        >
+                          Save
+                        </button>
+                      </form>
+                      <a
+                        href={`/editorial/billing/${subscription.id}`}
+                        className="text-xs font-medium text-[var(--color-gold-soft)] transition hover:text-[var(--color-gold)]"
+                      >
+                        View details &rarr;
+                      </a>
+                    </div>
+                  </td>
+                </tr>
+              ))}
 
-              <form action={overrideSubscriptionStatus} className="w-full max-w-md space-y-3">
-                <input type="hidden" name="subscriptionId" value={subscription.id} />
-                <select
-                  name="status"
-                  defaultValue={subscription.status}
-                  className="w-full rounded-[1rem] border border-white/10 bg-black/20 px-4 py-3 text-sm text-[var(--color-paper)] outline-none transition focus:border-[var(--color-gold)]/40"
-                >
-                  <option value="pending">Pending</option>
-                  <option value="active">Active</option>
-                  <option value="expired">Expired</option>
-                  <option value="canceled">Canceled</option>
-                </select>
-                <textarea
-                  name="notes"
-                  rows={3}
-                  defaultValue={subscription.notes ?? ""}
-                  placeholder="Override notes"
-                  className="w-full rounded-[1rem] border border-white/10 bg-black/20 px-4 py-3 text-sm text-[var(--color-paper)] outline-none transition focus:border-[var(--color-gold)]/40"
-                />
-                <button
-                  type="submit"
-                  className="rounded-full bg-[var(--color-gold)] px-5 py-3 text-sm font-medium text-[var(--color-ink)] transition hover:bg-[var(--color-gold-soft)]"
-                >
-                  Save override
-                </button>
-              </form>
-            </div>
-          </article>
-        ))}
+              {subscriptions.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="px-6 py-10 text-center text-sm text-[var(--color-mist)]">
+                    No subscriptions yet.
+                  </td>
+                </tr>
+              ) : null}
+            </tbody>
+          </table>
+        </div>
       </section>
     </EditorialShell>
   );

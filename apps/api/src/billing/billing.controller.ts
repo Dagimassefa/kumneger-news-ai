@@ -40,8 +40,11 @@ export class BillingController {
   }
 
   @Get("chapa/callback")
-  handleCallback(@Query("tx_ref") txRef?: string) {
-    return this.billingService.handleChapaCallback(txRef);
+  handleCallback(
+    @Query("tx_ref") txRef?: string,
+    @Query("trx_ref") trxRef?: string
+  ) {
+    return this.billingService.handleChapaCallback(txRef ?? trxRef);
   }
 
   @Post("chapa/webhook")
@@ -66,6 +69,13 @@ export class BillingController {
   @Get("subscriptions")
   listSubscriptions() {
     return this.billingService.listSubscriptions();
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(EditorialRole.MANAGING_EDITOR, EditorialRole.ADMIN)
+  @Get("subscriptions/:subscriptionId")
+  getSubscriptionDetail(@Param("subscriptionId") subscriptionId: string) {
+    return this.billingService.getSubscriptionDetail(subscriptionId);
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)

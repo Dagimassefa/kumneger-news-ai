@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { ImageUploader } from "@/components/editorial/image-uploader";
 import type { CmsCategory, CmsTag } from "@/lib/cms-api";
 import { createEditorialArticle, type CreateArticleFormState } from "./actions";
 
@@ -122,13 +123,7 @@ export function NewArticleForm({
           </div>
 
           <div className="md:col-span-2">
-            <FieldLabel>Hero image URL</FieldLabel>
-            <input
-              type="url"
-              name="heroImageUrl"
-              className="mt-2 w-full rounded-[1rem] border border-white/10 bg-black/20 px-4 py-3 text-sm text-[var(--color-paper)] outline-none transition focus:border-[var(--color-gold)]/40"
-              placeholder="https://..."
-            />
+            <ImageUploader name="heroImageUrl" label="Hero image" />
           </div>
 
           <div>

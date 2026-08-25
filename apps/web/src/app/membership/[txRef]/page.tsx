@@ -1,3 +1,4 @@
+import { PublicSiteShell } from "@/components/reader/public-site-shell";
 import { DigestForm } from "@/components/growth/digest-form";
 import { getMembershipHub } from "@/lib/growth/growth-api";
 import {
@@ -15,16 +16,18 @@ export default async function MembershipPage({
 
   if (!data) {
     return (
-      <main className="min-h-screen bg-[var(--color-ink)] text-[var(--color-paper)]">
-        <div className="mx-auto max-w-4xl px-6 py-12 lg:px-10">
-          <div className="rounded-[2rem] border border-white/10 bg-[var(--color-panel)] p-8">
-            <h1 className="text-3xl font-semibold">Membership hub unavailable</h1>
-            <p className="mt-4 text-sm text-[var(--color-mist)]">
+      <PublicSiteShell>
+        <main className="mx-auto max-w-4xl px-6 pb-14 pt-10 lg:px-10 lg:pt-14">
+          <div className="rounded-[2rem] border border-[var(--color-line)] bg-[var(--color-surface)] p-8 shadow-[var(--shadow-soft)]">
+            <h1 className="display-font text-3xl text-[var(--color-ink)]">
+              Membership hub unavailable
+            </h1>
+            <p className="mt-4 text-sm text-[var(--color-ink-muted)]">
               We could not load this membership profile. Check the transaction reference and make sure the API is running.
             </p>
           </div>
-        </div>
-      </main>
+        </main>
+      </PublicSiteShell>
     );
   }
 
@@ -35,27 +38,25 @@ export default async function MembershipPage({
     : null;
 
   return (
-    <main className="min-h-screen bg-[var(--color-ink)] text-[var(--color-paper)]">
-      <div className="mx-auto max-w-6xl px-6 py-10 lg:px-10">
-        <header className="border-b border-white/10 pb-8">
-          <p className="text-xs uppercase tracking-[0.35em] text-[var(--color-gold)]">
-            Subscriber Hub
-          </p>
-          <h1 className="mt-3 text-4xl font-semibold lg:text-6xl">
+    <PublicSiteShell>
+      <main className="mx-auto max-w-6xl px-6 pb-14 pt-10 lg:px-10 lg:pt-14">
+        <header className="rounded-[2.25rem] border border-[var(--color-line)] bg-[linear-gradient(145deg,rgba(255,255,255,0.88),rgba(244,235,223,0.92))] p-8 shadow-[var(--shadow-strong)] lg:p-10">
+          <p className="section-label">Subscriber Hub</p>
+          <h1 className="display-font mt-4 max-w-3xl text-4xl leading-[0.98] text-[var(--color-ink)] lg:text-6xl">
             Manage your digest and referral benefits.
           </h1>
-          <p className="mt-4 max-w-2xl text-sm leading-7 text-[var(--color-mist)]">
+          <p className="mt-5 max-w-2xl text-sm leading-7 text-[var(--color-ink-muted)]">
             This member page is keyed off your subscription transaction reference and currently supports digest settings plus referral sharing.
           </p>
           {isFallback ? (
-            <div className="mt-5 rounded-2xl border border-[var(--color-gold)]/20 bg-[rgba(228,182,77,0.08)] px-4 py-3 text-sm text-[var(--color-mist)]">
+            <div className="mt-5 rounded-2xl border border-[var(--color-line)] bg-[var(--color-warning-soft)] px-4 py-3 text-sm text-[var(--color-ink-muted)]">
               Some membership data may be stale because the growth API is in fallback mode.
             </div>
           ) : null}
         </header>
 
         <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_0.95fr]">
-          <section className="rounded-[2rem] border border-white/10 bg-[var(--color-panel)] p-7">
+          <section className="rounded-[2rem] border border-white/10 bg-[var(--color-panel)] p-7 text-[var(--color-paper)] shadow-[var(--shadow-soft)]">
             <p className="text-sm uppercase tracking-[0.28em] text-[var(--color-gold)]">
               Email Digest
             </p>
@@ -72,7 +73,7 @@ export default async function MembershipPage({
             </div>
           </section>
 
-          <section className="rounded-[2rem] border border-[var(--color-gold)]/20 bg-[linear-gradient(180deg,rgba(228,182,77,0.12),rgba(23,29,37,0.95))] p-7">
+          <section className="rounded-[2rem] border border-[var(--color-gold)]/20 bg-[linear-gradient(180deg,rgba(83,66,27,0.92),rgba(23,29,37,0.97))] p-7 text-[var(--color-paper)] shadow-[var(--shadow-strong)]">
             <p className="text-sm uppercase tracking-[0.28em] text-[var(--color-gold)]">
               Referral Program
             </p>
@@ -132,7 +133,7 @@ export default async function MembershipPage({
             )}
           </section>
         </div>
-      </div>
-    </main>
+      </main>
+    </PublicSiteShell>
   );
 }

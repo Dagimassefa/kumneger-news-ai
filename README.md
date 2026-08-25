@@ -13,7 +13,7 @@ Monorepo scaffold for the Kumneger Media MVP:
 3. Start the apps:
    - `pnpm dev`
 
-Web will run on `http://localhost:3000`.
+Web will run on `http://localhost:3200`.
 API health endpoint will run on `http://localhost:4000/api/health`.
 The editorial UI reads live CMS data through `API_URL` or `NEXT_PUBLIC_API_URL`.
 Reader metering uses `FREE_ARTICLE_QUOTA` and a browser-level reader key cookie for anonymous access tracking.
@@ -36,7 +36,7 @@ curl -X POST http://localhost:4000/api/auth/bootstrap-admin ^
   -d "{\"displayName\":\"Admin User\",\"email\":\"admin@kumnegermedia.com\",\"password\":\"ChangeMe123!\",\"bootstrapKey\":\"YOUR_BOOTSTRAP_KEY\"}"
 ```
 
-Then sign in at `http://localhost:3000/editorial/login`.
+Then sign in at `http://localhost:3200/editorial/login`.
 
 ## Database notes
 
@@ -69,8 +69,8 @@ Phase 4 adds public reader endpoints:
 
 The web app now exposes:
 
-- `http://localhost:3000/stories`
-- `http://localhost:3000/stories/[slug]`
+- `http://localhost:3200/stories`
+- `http://localhost:3200/stories/[slug]`
 
 Metering behavior:
 
@@ -91,15 +91,24 @@ Phase 5 adds:
 
 Reader payment pages:
 
-- `http://localhost:3000/subscribe`
-- `http://localhost:3000/subscribe/return`
+- `http://localhost:3200/subscribe`
+- `http://localhost:3200/subscribe/return`
 
 Use the official Chapa endpoints configured through:
 
 ```env
 CHAPA_SECRET_KEY=replace-me
 CHAPA_WEBHOOK_SECRET=replace-me
+CHAPA_PUBLIC_KEY=replace-me-if-needed
 CHAPA_BASE_URL=https://api.chapa.co
 CHAPA_CALLBACK_URL=http://localhost:4000/api/billing/chapa/callback
-CHAPA_RETURN_URL=http://localhost:3000/subscribe/return
+CHAPA_RETURN_URL=http://localhost:3200/subscribe/return
+CHAPA_WEBHOOK_URL=http://localhost:4000/api/billing/chapa/webhook
 ```
+
+Chapa dashboard setup:
+
+1. Set your callback URL to `CHAPA_CALLBACK_URL`.
+2. Set your return URL to `CHAPA_RETURN_URL`.
+3. Add a webhook in the Chapa dashboard using `CHAPA_WEBHOOK_URL`.
+4. Paste the same webhook secret hash from the dashboard into `CHAPA_WEBHOOK_SECRET`.

@@ -2,6 +2,7 @@ import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
 import { AuthModule } from "../auth/auth.module";
 import { GrowthModule } from "../growth/growth.module";
+import { ReaderAccountEntity } from "../reader/entities/reader-account.entity";
 import { BillingController } from "./billing.controller";
 import { BillingService } from "./billing.service";
 import { PaymentTransactionEntity } from "./entities/payment-transaction.entity";
@@ -15,7 +16,8 @@ import { SubscriptionEntity } from "./entities/subscription.entity";
     TypeOrmModule.forFeature([
       SubscriptionPlanEntity,
       SubscriptionEntity,
-      PaymentTransactionEntity
+      PaymentTransactionEntity,
+      ReaderAccountEntity
     ])
   ],
   controllers: [BillingController],

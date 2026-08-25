@@ -1,9 +1,13 @@
-import { Controller, Get, Param, Query } from "@nestjs/common";
+import { Controller, Get, Headers, Param, Query } from "@nestjs/common";
+import { ReaderAuthService } from "./auth/reader-auth.service";
 import { ReaderService } from "./reader.service";
 
 @Controller("reader")
 export class ReaderController {
-  constructor(private readonly readerService: ReaderService) {}
+  constructor(
+    private readonly readerService: ReaderService,
+    private readonly readerAuthService: ReaderAuthService
+  ) {}
 
   @Get("home")
   getHome(@Query("readerKey") readerKey?: string) {
@@ -16,11 +20,17 @@ export class ReaderController {
   }
 
   @Get("articles/:slug")
-  getArticle(
+  async getArticle(
     @Param("slug") slug: string,
-    @Query("readerKey") readerKey?: string
+    @Query("readerKey") readerKey?: string,
+    @Headers("authorization") authorization?: string
   ) {
-    return this.readerService.getArticleBySlug(slug, readerKey?.trim() || "anonymous-browser");
+    const readerEmail = await this.readerAuthService.resolveOptionalEmail(authorization);
+    return this.readerService.getArticleBySlug(
+      slug,
+      readerKey?.trim() || "anonymous-browser",
+      readerEmail
+    );
   }
 
   @Get("articles/:slug/recommendations")

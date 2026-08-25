@@ -6,6 +6,8 @@ import { Repository } from "typeorm";
 import { ArticleAccess } from "../cms/enums/article-access.enum";
 import { ArticleStatus } from "../cms/enums/article-status.enum";
 import { ArticleEntity } from "../cms/entities/article.entity";
+import { SubscriptionEntity } from "../billing/entities/subscription.entity";
+import { SubscriptionStatus } from "../billing/enums/subscription-status.enum";
 import { ArticleReadEntity } from "./entities/article-read.entity";
 
 type AccessDecision =
@@ -13,7 +15,8 @@ type AccessDecision =
   | "meter_available"
   | "previously_read"
   | "subscriber_required"
-  | "quota_exhausted";
+  | "quota_exhausted"
+  | "active_subscriber";
 
 @Injectable()
 export class ReaderService {
@@ -22,6 +25,8 @@ export class ReaderService {
     private readonly articleRepository: Repository<ArticleEntity>,
     @InjectRepository(ArticleReadEntity)
     private readonly articleReadRepository: Repository<ArticleReadEntity>,
+    @InjectRepository(SubscriptionEntity)
+    private readonly subscriptionRepository: Repository<SubscriptionEntity>,
     private readonly configService: ConfigService,
     private readonly analyticsService: AnalyticsService
   ) {}
@@ -103,7 +108,7 @@ export class ReaderService {
     return response;
   }
 
-  async getArticleBySlug(slug: string, readerKey: string) {
+  async getArticleBySlug(slug: string, readerKey: string, readerEmail?: string | null) {
     const article = await this.articleRepository.findOne({
       where: {
         slug,
@@ -135,12 +140,16 @@ export class ReaderService {
       }
     });
 
-    const accessState = this.evaluateAccess({
-      articleAccess: article.access,
-      quota,
-      priorRead: Boolean(priorRead),
-      monthlyDistinctReads
-    });
+    const isActiveSubscriber = await this.hasActiveSubscription(readerEmail);
+
+    const accessState = isActiveSubscriber
+      ? { allow: true as const, decision: "active_subscriber" as AccessDecision }
+      : this.evaluateAccess({
+          articleAccess: article.access,
+          quota,
+          priorRead: Boolean(priorRead),
+          monthlyDistinctReads
+        });
 
     if (accessState.allow && !priorRead && article.access === ArticleAccess.METERED) {
       await this.articleReadRepository.save(
@@ -192,6 +201,21 @@ export class ReaderService {
 
     const recommendations = await this.getRelatedArticles(article.id, readerKey, 4);
     return recommendations.map((item) => this.serializeFeedArticle(item));
+  }
+
+  private async hasActiveSubscription(readerEmail?: string | null) {
+    if (!readerEmail) {
+      return false;
+    }
+
+    const subscription = await this.subscriptionRepository.findOne({
+      where: {
+        readerEmail: readerEmail.toLowerCase(),
+        status: SubscriptionStatus.ACTIVE
+      }
+    });
+
+    return Boolean(subscription);
   }
 
   private evaluateAccess({
@@ -440,6 +464,8 @@ export class ReaderService {
         return "This story is reserved for paying subscribers.";
       case "quota_exhausted":
         return "You have used your free monthly premium reads. Subscribe to continue.";
+      case "active_subscriber":
+        return "You have full access to this story as an active subscriber.";
     }
   }
 }

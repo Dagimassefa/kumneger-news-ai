@@ -1,4 +1,5 @@
 import { getReaderKey } from "./reader-session";
+import { getReaderAuthToken } from "./reader-auth-session";
 
 export type ReaderFeedArticle = {
   id: string;
@@ -42,7 +43,8 @@ export type ReaderArticleResponse = {
       | "meter_available"
       | "previously_read"
       | "subscriber_required"
-      | "quota_exhausted";
+      | "quota_exhausted"
+      | "active_subscriber";
     quota: number;
     used: number;
     remaining: number;
@@ -56,9 +58,10 @@ function getApiBaseUrl() {
   return process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 }
 
-async function fetchReader<T>(path: string, fallback: T) {
+async function fetchReader<T>(path: string, fallback: T, headers?: Record<string, string>) {
   try {
     const response = await fetch(`${getApiBaseUrl()}/api/reader${path}`, {
+      headers,
       cache: "no-store"
     });
 
@@ -92,7 +95,9 @@ export async function getReaderHome() {
 
 export async function getReaderArticle(slug: string) {
   const readerKey = await getReaderKey();
+  const authToken = await getReaderAuthToken();
   const query = `?readerKey=${encodeURIComponent(readerKey)}`;
+  const headers = authToken ? { Authorization: `Bearer ${authToken}` } : undefined;
   return fetchReader<ReaderArticleResponse>(`/articles/${slug}${query}`, {
     article: {
       id: "fallback",
@@ -120,5 +125,5 @@ export async function getReaderArticle(slug: string) {
       paywallMessage: "The reader service is unavailable right now."
     },
     recommendations: []
-  });
+  }, headers);
 }

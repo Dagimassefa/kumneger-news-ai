@@ -8,8 +8,10 @@ import { ConfigService } from "@nestjs/config";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import type { AuthenticatedUser } from "../auth/types/authenticated-user.type";
+import { hashPassword } from "../auth/utils/password.util";
 import { EditorialRole } from "../cms/enums/editorial-role.enum";
 import { GrowthService } from "../growth/growth.service";
+import { ReaderAccountEntity } from "../reader/entities/reader-account.entity";
 import type { ChapaInitializeResponse, ChapaVerifyResponse } from "./chapa.types";
 import { CreateCheckoutSessionDto } from "./dto/create-checkout-session.dto";
 import { ManualOverrideSubscriptionDto } from "./dto/manual-override-subscription.dto";
@@ -56,6 +58,8 @@ export class BillingService {
     private readonly subscriptionRepository: Repository<SubscriptionEntity>,
     @InjectRepository(PaymentTransactionEntity)
     private readonly paymentRepository: Repository<PaymentTransactionEntity>,
+    @InjectRepository(ReaderAccountEntity)
+    private readonly readerAccountRepository: Repository<ReaderAccountEntity>,
     private readonly configService: ConfigService,
     private readonly growthService: GrowthService
   ) {}
@@ -86,6 +90,7 @@ export class BillingService {
         readerFirstName: dto.firstName,
         readerLastName: dto.lastName ?? null,
         readerPhone: dto.phoneNumber ?? null,
+        readerPasswordHash: hashPassword(dto.password),
         status: SubscriptionStatus.PENDING,
         txRef,
         referredByCode: dto.referralCode?.trim().toUpperCase() ?? null
@@ -104,8 +109,8 @@ export class BillingService {
       callback_url: this.configService.getOrThrow<string>("CHAPA_CALLBACK_URL"),
       return_url: returnUrl,
       customization: {
-        title: `Kumneger Media ${plan.name}`,
-        description: "Digital membership subscription"
+        title: "Kumneger Media",
+        description: `${plan.name} subscription`
       },
       meta: {
         payment_reason: `Kumneger Media subscription (${plan.interval})`,
@@ -255,9 +260,40 @@ export class BillingService {
   }
 
   async listSubscriptions() {
-    return this.subscriptionRepository.find({
+    const subscriptions = await this.subscriptionRepository.find({
       order: { updatedAt: "DESC" }
     });
+
+    return subscriptions.map((subscription) => this.serializeSubscription(subscription));
+  }
+
+  async getSubscriptionDetail(subscriptionId: string) {
+    const subscription = await this.subscriptionRepository.findOne({
+      where: { id: subscriptionId }
+    });
+
+    if (!subscription) {
+      throw new NotFoundException(`Subscription ${subscriptionId} not found.`);
+    }
+
+    const transactions = await this.paymentRepository.find({
+      where: { subscriptionId },
+      order: { createdAt: "DESC" }
+    });
+
+    return {
+      subscription: this.serializeSubscription(subscription),
+      transactions: transactions.map((transaction) => ({
+        id: transaction.id,
+        txRef: transaction.txRef,
+        chapaReference: transaction.chapaReference,
+        amount: transaction.amount,
+        currency: transaction.currency,
+        status: transaction.status,
+        createdAt: transaction.createdAt,
+        updatedAt: transaction.updatedAt
+      }))
+    };
   }
 
   async manualOverrideSubscription(
@@ -290,7 +326,44 @@ export class BillingService {
       : subscription.expiresAt;
     subscription.nextBillingAt = subscription.expiresAt;
 
-    return this.subscriptionRepository.save(subscription);
+    const savedSubscription = await this.subscriptionRepository.save(subscription);
+
+    if (isActive) {
+      await this.ensureReaderAccount(savedSubscription);
+    }
+
+    return this.serializeSubscription(savedSubscription);
+  }
+
+  private serializeSubscription(subscription: SubscriptionEntity) {
+    const { readerPasswordHash, ...safeSubscription } = subscription;
+    return safeSubscription;
+  }
+
+  private async ensureReaderAccount(subscription: SubscriptionEntity) {
+    if (!subscription.readerPasswordHash) {
+      return;
+    }
+
+    const existing = await this.readerAccountRepository.findOne({
+      where: { email: subscription.readerEmail }
+    });
+
+    if (existing) {
+      return;
+    }
+
+    const displayName =
+      [subscription.readerFirstName, subscription.readerLastName].filter(Boolean).join(" ") ||
+      subscription.readerEmail;
+
+    await this.readerAccountRepository.save(
+      this.readerAccountRepository.create({
+        email: subscription.readerEmail,
+        displayName,
+        passwordHash: subscription.readerPasswordHash
+      })
+    );
   }
 
   private async verifyWithChapa(txRef: string) {
@@ -321,6 +394,22 @@ export class BillingService {
     const chapaStatus = String(paymentData.status ?? "").toLowerCase();
     const chapaReference =
       typeof paymentData.reference === "string" ? paymentData.reference : null;
+    const verifiedTxRef = typeof paymentData.tx_ref === "string" ? paymentData.tx_ref : null;
+    const verifiedAmount = typeof paymentData.amount === "string" ? paymentData.amount : null;
+    const verifiedCurrency =
+      typeof paymentData.currency === "string" ? paymentData.currency.toUpperCase() : null;
+
+    if (verifiedTxRef && verifiedTxRef !== payment.txRef) {
+      throw new BadRequestException("Verified Chapa transaction reference did not match.");
+    }
+
+    if (verifiedAmount && Number(verifiedAmount) !== Number(payment.amount)) {
+      throw new BadRequestException("Verified Chapa amount did not match the payment record.");
+    }
+
+    if (verifiedCurrency && verifiedCurrency !== payment.currency.toUpperCase()) {
+      throw new BadRequestException("Verified Chapa currency did not match the payment record.");
+    }
 
     payment.chapaReference = chapaReference;
     payment.rawVerifyResponse = verifyResponse as unknown as Record<string, unknown>;
@@ -356,6 +445,7 @@ export class BillingService {
     await this.subscriptionRepository.save(subscription);
 
     if (subscription.status === SubscriptionStatus.ACTIVE) {
+      await this.ensureReaderAccount(subscription);
       await this.growthService.applyReferralConversionForSubscription(subscription);
     }
   }

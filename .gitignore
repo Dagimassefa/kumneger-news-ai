@@ -9,4 +9,4 @@ coverage
 .env.*.local
 pnpm-lock.yaml
 *.tsbuildinfo
-uploads
+/apps/api/uploads

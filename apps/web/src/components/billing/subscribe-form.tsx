@@ -95,6 +95,24 @@ export function SubscribeForm({ plans }: { plans: BillingPlan[] }) {
         </div>
       </div>
 
+      <div>
+        <label className="mb-2 block text-sm text-[var(--color-mist)]" htmlFor="password">
+          Create a password
+        </label>
+        <input
+          id="password"
+          name="password"
+          type="password"
+          minLength={8}
+          className="w-full rounded-2xl border border-white/10 bg-black/20 px-4 py-3 text-base text-white outline-none transition focus:border-[var(--color-gold)]"
+          placeholder="At least 8 characters"
+          required
+        />
+        <p className="mt-2 text-xs text-[var(--color-mist)]">
+          You&apos;ll use this to sign in and read subscriber-only stories once your payment is confirmed.
+        </p>
+      </div>
+
       {state.error ? (
         <div className="rounded-2xl border border-[var(--color-rust)]/30 bg-[rgba(179,92,58,0.12)] px-4 py-3 text-sm text-[var(--color-rust-soft)]">
           {state.error}

@@ -95,6 +95,7 @@ export default async function StoriesPage() {
                     href={`/stories/${article.slug}`}
                     headline={article.headline}
                     summary={article.summary}
+                    heroImageUrl={article.heroImageUrl}
                   />
                 ))}
               </div>

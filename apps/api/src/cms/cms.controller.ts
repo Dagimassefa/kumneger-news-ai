@@ -1,4 +1,20 @@
-import { Body, Controller, Get, Param, Patch, Post, Query, UseGuards } from "@nestjs/common";
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+  UploadedFile,
+  UseGuards,
+  UseInterceptors
+} from "@nestjs/common";
+import { FileInterceptor } from "@nestjs/platform-express";
+import { randomUUID } from "node:crypto";
+import { extname, join } from "node:path";
+import { diskStorage } from "multer";
 import { CurrentUser } from "../auth/decorators/current-user.decorator";
 import { Roles } from "../auth/decorators/roles.decorator";
 import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard";
@@ -27,6 +43,40 @@ export class CmsController {
   @Get("overview")
   getOverview() {
     return this.cmsService.getEditorialOverview();
+  }
+
+  @Roles(
+    EditorialRole.WRITER,
+    EditorialRole.EDITOR,
+    EditorialRole.MANAGING_EDITOR,
+    EditorialRole.ADMIN
+  )
+  @Post("uploads")
+  @UseInterceptors(
+    FileInterceptor("file", {
+      storage: diskStorage({
+        destination: join(process.cwd(), "uploads"),
+        filename: (_request, file, callback) => {
+          callback(null, `${randomUUID()}${extname(file.originalname).toLowerCase()}`);
+        }
+      }),
+      limits: { fileSize: 8 * 1024 * 1024 },
+      fileFilter: (_request, file, callback) => {
+        if (!/^image\/(png|jpe?g|webp|gif|avif)$/.test(file.mimetype)) {
+          callback(new BadRequestException("Only PNG, JPEG, WebP, GIF, or AVIF images are allowed."), false);
+          return;
+        }
+
+        callback(null, true);
+      }
+    })
+  )
+  uploadImage(@UploadedFile() file?: Express.Multer.File) {
+    if (!file) {
+      throw new BadRequestException("No file was uploaded.");
+    }
+
+    return { path: `/uploads/${file.filename}` };
   }
 
   @Roles(
