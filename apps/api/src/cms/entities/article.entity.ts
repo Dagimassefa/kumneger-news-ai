@@ -2,9 +2,12 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  JoinColumn,
   JoinTable,
   ManyToMany,
+  ManyToOne,
   OneToMany,
+  OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn
 } from "typeorm";
@@ -13,6 +16,8 @@ import { ArticleStatus } from "../enums/article-status.enum";
 import { ArticleRevisionEntity } from "./article-revision.entity";
 import { CategoryEntity } from "./category.entity";
 import { TagEntity } from "./tag.entity";
+import { NewsSourceEntity } from "../../ingestion/entities/news-source.entity";
+import { FactCheckReportEntity } from "../../ingestion/entities/fact-check-report.entity";
 
 @Entity({ name: "articles" })
 export class ArticleEntity {
@@ -93,6 +98,22 @@ export class ArticleEntity {
 
   @OneToMany(() => ArticleRevisionEntity, (revision) => revision.article)
   revisions!: ArticleRevisionEntity[];
+
+  @ManyToOne(() => NewsSourceEntity, { onDelete: "SET NULL", nullable: true })
+  @JoinColumn({ name: "origin_source_id" })
+  originSource!: NewsSourceEntity | null;
+
+  @Column({ type: "uuid", name: "origin_source_id", nullable: true })
+  originSourceId!: string | null;
+
+  @Column({ type: "varchar", length: 500, nullable: true })
+  originSourceUrl!: string | null;
+
+  @Column({ default: false })
+  autoPublished!: boolean;
+
+  @OneToOne(() => FactCheckReportEntity, (report) => report.article)
+  factCheckReport!: FactCheckReportEntity | null;
 
   @CreateDateColumn()
   createdAt!: Date;

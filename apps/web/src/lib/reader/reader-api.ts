@@ -1,6 +1,15 @@
 import { getReaderKey } from "./reader-session";
 import { getReaderAuthToken } from "./reader-auth-session";
 
+export type ReaderFactCheckEvidence = {
+  sourceName: string;
+  url: string;
+  language: string;
+  snippet: string;
+  stance: "supports" | "refutes" | "neutral";
+  trustTier: number;
+};
+
 export type ReaderFeedArticle = {
   id: string;
   slug: string;
@@ -12,6 +21,12 @@ export type ReaderFeedArticle = {
   featured: boolean;
   pinned: boolean;
   publishedAt: string | null;
+  origin: { sourceName: string; sourceUrl: string | null; language: string } | null;
+  factCheck: {
+    verdict: "supported" | "refuted" | "mixed" | "insufficient";
+    credibilityScore: number;
+    evidence: ReaderFactCheckEvidence[];
+  } | null;
   categories: Array<{
     id: string;
     name: string;
@@ -110,6 +125,8 @@ export async function getReaderArticle(slug: string) {
       featured: false,
       pinned: false,
       publishedAt: null,
+      origin: null,
+      factCheck: null,
       categories: [],
       tags: [],
       content: null,

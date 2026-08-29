@@ -15,6 +15,13 @@ const navGroups = [
     ]
   },
   {
+    label: "Ingestion",
+    items: [
+      { href: "/editorial/sources", label: "Sources", description: "Configure scraped feeds and thresholds" },
+      { href: "/editorial/review-queue", label: "Review queue", description: "Scraped stories awaiting a decision" }
+    ]
+  },
+  {
     label: "Performance",
     items: [
       { href: "/editorial/analytics", label: "Analytics", description: "Audience, reach, and engagement" },
