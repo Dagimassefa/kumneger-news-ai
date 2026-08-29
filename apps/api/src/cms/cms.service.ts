@@ -112,7 +112,9 @@ export class CmsService {
         : baseWhere,
       relations: {
         categories: true,
-        tags: true
+        tags: true,
+        originSource: true,
+        factCheckReport: true
       },
       order: { updatedAt: "DESC" }
     });
@@ -124,7 +126,9 @@ export class CmsService {
       relations: {
         categories: true,
         tags: true,
-        revisions: true
+        revisions: true,
+        originSource: true,
+        factCheckReport: true
       }
     });
 

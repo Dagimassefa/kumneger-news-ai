@@ -14,6 +14,7 @@ import { TagEntity } from "./entities/tag.entity";
     TypeOrmModule.forFeature([ArticleEntity, ArticleRevisionEntity, CategoryEntity, TagEntity])
   ],
   controllers: [CmsController],
-  providers: [CmsService]
+  providers: [CmsService],
+  exports: [CmsService]
 })
 export class CmsModule {}

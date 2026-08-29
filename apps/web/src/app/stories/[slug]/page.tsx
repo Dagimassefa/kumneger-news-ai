@@ -1,4 +1,5 @@
 ﻿import { notFound } from "next/navigation";
+import { CredibilityCard } from "@/components/reader/credibility-card";
 import { PaywallCard } from "@/components/reader/paywall-card";
 import { getReaderArticle } from "@/lib/reader/reader-api";
 
@@ -79,6 +80,8 @@ export default async function StoryPage({
                   Full article access is currently restricted by the paywall.
                 </div>
               )}
+
+              <CredibilityCard factCheck={article.factCheck} origin={article.origin} />
 
               {data.recommendations.length > 0 ? (
                 <section>

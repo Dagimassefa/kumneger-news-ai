@@ -39,6 +39,22 @@ export type CmsRevision = {
   createdAt: string;
 };
 
+export type CmsFactCheckReport = {
+  id: string;
+  verdict: "supported" | "refuted" | "mixed" | "insufficient";
+  credibilityScore: number;
+  evidence: Array<{
+    sourceName: string;
+    url: string;
+    language: string;
+    snippet: string;
+    stance: "supports" | "refutes" | "neutral";
+    trustTier: number;
+  }>;
+  modelVersion: string;
+  checkedAt: string;
+};
+
 export type CmsArticle = {
   id: string;
   headline: string;
@@ -60,6 +76,10 @@ export type CmsArticle = {
   categories: CmsCategory[];
   tags: CmsTag[];
   revisions?: CmsRevision[];
+  originSource: { id: string; name: string; language: string } | null;
+  originSourceUrl: string | null;
+  autoPublished: boolean;
+  factCheckReport: CmsFactCheckReport | null;
   createdAt: string;
   updatedAt: string;
 };

@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { Module } from "@nestjs/common";
 import { ConfigModule, ConfigService } from "@nestjs/config";
+import { ScheduleModule } from "@nestjs/schedule";
 import { TypeOrmModule } from "@nestjs/typeorm";
 import { AppController } from "./app.controller";
 import { AnalyticsModule } from "./analytics/analytics.module";
@@ -8,6 +9,7 @@ import { AuthModule } from "./auth/auth.module";
 import { BillingModule } from "./billing/billing.module";
 import { CmsModule } from "./cms/cms.module";
 import { GrowthModule } from "./growth/growth.module";
+import { IngestionModule } from "./ingestion/ingestion.module";
 import { ReaderModule } from "./reader/reader.module";
 
 @Module({
@@ -42,11 +44,13 @@ import { ReaderModule } from "./reader/reader.module";
         };
       }
     }),
+    ScheduleModule.forRoot(),
     AnalyticsModule,
     AuthModule,
     BillingModule,
     CmsModule,
     GrowthModule,
+    IngestionModule,
     ReaderModule
   ],
   controllers: [AppController]

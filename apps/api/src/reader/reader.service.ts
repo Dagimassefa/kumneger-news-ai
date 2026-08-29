@@ -38,7 +38,9 @@ export class ReaderService {
       },
       relations: {
         categories: true,
-        tags: true
+        tags: true,
+        originSource: true,
+        factCheckReport: true
       },
       order: {
         featured: "DESC",
@@ -116,7 +118,9 @@ export class ReaderService {
       },
       relations: {
         categories: true,
-        tags: true
+        tags: true,
+        originSource: true,
+        factCheckReport: true
       }
     });
 
@@ -191,7 +195,9 @@ export class ReaderService {
       },
       relations: {
         categories: true,
-        tags: true
+        tags: true,
+        originSource: true,
+        factCheckReport: true
       }
     });
 
@@ -260,6 +266,20 @@ export class ReaderService {
       featured: article.featured,
       pinned: article.pinned,
       publishedAt: article.publishedAt,
+      origin: article.originSource
+        ? {
+            sourceName: article.originSource.name,
+            sourceUrl: article.originSourceUrl,
+            language: article.originSource.language
+          }
+        : null,
+      factCheck: article.factCheckReport
+        ? {
+            verdict: article.factCheckReport.verdict,
+            credibilityScore: article.factCheckReport.credibilityScore,
+            evidence: article.factCheckReport.evidence
+          }
+        : null,
       categories: article.categories.map((category) => ({
         id: category.id,
         name: category.name,
@@ -292,7 +312,9 @@ export class ReaderService {
       },
       relations: {
         categories: true,
-        tags: true
+        tags: true,
+        originSource: true,
+        factCheckReport: true
       },
       order: {
         featured: "DESC",

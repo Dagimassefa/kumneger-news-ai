@@ -4,9 +4,11 @@ apps/web/.next-runtime
 dist
 coverage
 .turbo
-.env
-.env.local
 .env.*.local
 pnpm-lock.yaml
 *.tsbuildinfo
 /apps/api/uploads
+branch_structure.json
+temp_auto_push.bat
+temp_interactive_push.bat
+config.bat

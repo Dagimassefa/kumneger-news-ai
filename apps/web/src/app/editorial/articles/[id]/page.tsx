@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { CredibilityPanel } from "@/components/editorial/credibility-panel";
 import { EditorialShell } from "@/components/editorial/editorial-shell";
 import { ImageUploader } from "@/components/editorial/image-uploader";
 import { formatCmsLabel, getCmsArticle, getCmsCategories, getCmsTags } from "@/lib/cms-api";
@@ -267,6 +268,21 @@ export default async function EditorialArticleDetailPage({
         </form>
 
         <div className="space-y-6">
+          {article.originSource || article.factCheckReport ? (
+            <CredibilityPanel
+              origin={
+                article.originSource
+                  ? {
+                      sourceName: article.originSource.name,
+                      sourceUrl: article.originSourceUrl,
+                      language: article.originSource.language
+                    }
+                  : null
+              }
+              factCheck={article.factCheckReport}
+            />
+          ) : null}
+
           <section className="rounded-[2rem] border border-white/10 bg-[var(--color-panel)] p-6">
             <p className="text-sm uppercase tracking-[0.28em] text-[var(--color-gold)]">Workflow</p>
             <div className="mt-4 space-y-3 text-sm text-[var(--color-mist)]">
