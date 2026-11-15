@@ -22,6 +22,7 @@ import { SourceAdapterRegistry } from "./sources/source-adapter.registry";
 import { GoogleTranslationService } from "./translation/google-translation.service";
 import { NllbTranslationService } from "./translation/nllb-translation.service";
 import { TranslationService } from "./translation/translation.service";
+import { CfaSandboxService } from "./cfa-sandbox.service";
 
 @Injectable()
 class NewsSourceSeeder implements OnModuleInit {
@@ -59,6 +60,7 @@ class NewsSourceSeeder implements OnModuleInit {
   ],
   controllers: [IngestionController],
   providers: [
+    CfaSandboxService,
     IngestionService,
     IngestionScheduler,
     SourceAdapterRegistry,

@@ -69,6 +69,7 @@ export type CmsArticle = {
   featured: boolean;
   pinned: boolean;
   publishedAt: string | null;
+  sourcePublishedAt: string | null;
   scheduledFor: string | null;
   version: number;
   seoTitle: string | null;

@@ -50,6 +50,7 @@ export type ReviewQueueItem = {
   summary: string;
   authorName: string;
   createdAt: string;
+  sourcePublishedAt: string | null;
   originSource: { id: string; name: string; language: string } | null;
   originSourceUrl: string | null;
   factCheckReport: FactCheckReport | null;

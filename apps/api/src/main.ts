@@ -1,5 +1,6 @@
 import "./bootstrap-env";
 import { join } from "node:path";
+import { mkdirSync } from "node:fs";
 import { ValidationPipe } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import type { NestExpressApplication } from "@nestjs/platform-express";
@@ -10,7 +11,9 @@ async function bootstrap() {
   const corsOrigin = process.env.CORS_ORIGIN ?? "http://localhost:3000";
 
   app.enableCors({ origin: corsOrigin, credentials: true });
-  app.useStaticAssets(join(process.cwd(), "uploads"), { prefix: "/uploads" });
+  const uploadsDirectory = process.env.UPLOADS_DIR || join(process.cwd(), "uploads");
+  mkdirSync(uploadsDirectory, { recursive: true });
+  app.useStaticAssets(uploadsDirectory, { prefix: "/uploads" });
   app.setGlobalPrefix("api");
   app.useGlobalPipes(
     new ValidationPipe({
@@ -19,7 +22,7 @@ async function bootstrap() {
     })
   );
 
-  await app.listen(process.env.PORT ?? 4000);
+  await app.listen(process.env.PORT ?? 4000, "0.0.0.0");
 }
 
 void bootstrap();

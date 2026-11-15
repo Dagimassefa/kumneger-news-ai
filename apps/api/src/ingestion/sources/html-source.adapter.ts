@@ -58,7 +58,7 @@ export class HtmlSourceAdapter implements NewsSourceAdapter {
             sourceUrl: absoluteUrl,
             title,
             excerpt: excerpt || null,
-            publishedAt: null
+            publishedAt: this.extractPublishedAt(node, selectors.dateSelector)
           });
         });
 
@@ -67,5 +67,26 @@ export class HtmlSourceAdapter implements NewsSourceAdapter {
       this.logger.warn(`Failed to scrape source "${source.name}": ${(error as Error).message}`);
       return [];
     }
+  }
+
+  private extractPublishedAt(node: cheerio.Cheerio<any>, dateSelector?: string): Date | null {
+    if (!dateSelector) {
+      return null;
+    }
+
+    const dateNode = node.find(dateSelector).first();
+    if (dateNode.length === 0) {
+      return null;
+    }
+
+    const rawValue =
+      dateNode.attr("datetime") ?? dateNode.attr("content") ?? dateNode.text().trim();
+
+    if (!rawValue) {
+      return null;
+    }
+
+    const parsed = new Date(rawValue);
+    return Number.isNaN(parsed.getTime()) ? null : parsed;
   }
 }

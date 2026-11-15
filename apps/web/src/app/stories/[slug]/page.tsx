@@ -6,6 +6,17 @@ import { getReaderArticle } from "@/lib/reader/reader-api";
 import { PublicSiteShell } from "@/components/reader/public-site-shell";
 import { StoryCard } from "@/components/reader/story-card";
 
+function formatPublishedAt(value: string | null) {
+  if (!value) {
+    return null;
+  }
+
+  return new Intl.DateTimeFormat("en-US", {
+    dateStyle: "long",
+    timeStyle: "short"
+  }).format(new Date(value));
+}
+
 export default async function StoryPage({
   params
 }: {
@@ -46,6 +57,11 @@ export default async function StoryPage({
               <span className="rounded-full border border-[var(--color-line)] bg-white/70 px-4 py-2">
                 {access.paywallMessage}
               </span>
+              {formatPublishedAt(article.publishedAt) ? (
+                <span className="rounded-full border border-[var(--color-line)] bg-white/70 px-4 py-2">
+                  Published {formatPublishedAt(article.publishedAt)}
+                </span>
+              ) : null}
             </div>
           </div>
 
@@ -81,7 +97,12 @@ export default async function StoryPage({
                 </div>
               )}
 
-              <CredibilityCard factCheck={article.factCheck} origin={article.origin} />
+              <CredibilityCard
+                factCheck={article.factCheck}
+                origin={
+                  article.origin ? { ...article.origin, publishedAt: article.sourcePublishedAt } : null
+                }
+              />
 
               {data.recommendations.length > 0 ? (
                 <section>
@@ -102,6 +123,8 @@ export default async function StoryPage({
                         headline={item.headline}
                         summary={item.summary}
                         heroImageUrl={item.heroImageUrl}
+                        publishedAt={item.publishedAt}
+                        factCheck={item.factCheck}
                       />
                     ))}
                   </div>

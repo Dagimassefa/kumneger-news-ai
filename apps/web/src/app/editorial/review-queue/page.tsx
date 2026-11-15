@@ -105,7 +105,8 @@ export default async function EditorialReviewQueuePage({
                     ? {
                         sourceName: item.originSource.name,
                         sourceUrl: item.originSourceUrl,
-                        language: item.originSource.language
+                        language: item.originSource.language,
+                        publishedAt: item.sourcePublishedAt
                       }
                     : null
                 }

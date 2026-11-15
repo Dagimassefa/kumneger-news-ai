@@ -11,7 +11,6 @@ import { EvidenceCandidate, RetrievalService } from "./retrieval.service";
 const TRUST_TIER_WEIGHT: Record<number, number> = { 1: 1, 2: 0.7, 3: 0.4 };
 const ENTAILMENT_THRESHOLD = 0.45;
 const CONTRADICTION_THRESHOLD = 0.45;
-const MODEL_VERSION = "LaBSE+nli-deberta-v3-xsmall/v1";
 const NO_EVIDENCE_SCORE = 35;
 
 type EvidenceEvaluation = {
@@ -34,7 +33,8 @@ export class FactCheckService {
     const claimText = this.buildClaimText(claimArticle);
     const evidenceCandidates = await this.retrievalService.findEvidence(
       claimArticle.embedding ?? [],
-      claimArticle.id
+      claimArticle.id,
+      claimArticle.embeddingModel ?? "Xenova/LaBSE"
     );
 
     if (evidenceCandidates.length === 0) {
@@ -136,7 +136,7 @@ export class FactCheckService {
       verdict,
       credibilityScore,
       evidence,
-      modelVersion: MODEL_VERSION
+      modelVersion: `${this.embeddingService.modelId}+${this.nliVerifierService.modelId}/v2`
     });
 
     return this.factCheckReportRepository.save(report);
@@ -144,5 +144,9 @@ export class FactCheckService {
 
   async embedForCorpus(text: string): Promise<number[]> {
     return this.embeddingService.embed(text);
+  }
+
+  get embeddingModel(): string {
+    return this.embeddingService.modelId;
   }
 }

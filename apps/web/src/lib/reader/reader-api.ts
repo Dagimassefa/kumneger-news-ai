@@ -21,6 +21,7 @@ export type ReaderFeedArticle = {
   featured: boolean;
   pinned: boolean;
   publishedAt: string | null;
+  sourcePublishedAt: string | null;
   origin: { sourceName: string; sourceUrl: string | null; language: string } | null;
   factCheck: {
     verdict: "supported" | "refuted" | "mixed" | "insufficient";
@@ -125,6 +126,7 @@ export async function getReaderArticle(slug: string) {
       featured: false,
       pinned: false,
       publishedAt: null,
+      sourcePublishedAt: null,
       origin: null,
       factCheck: null,
       categories: [],

@@ -275,7 +275,8 @@ export default async function EditorialArticleDetailPage({
                   ? {
                       sourceName: article.originSource.name,
                       sourceUrl: article.originSourceUrl,
-                      language: article.originSource.language
+                      language: article.originSource.language,
+                      publishedAt: article.sourcePublishedAt
                     }
                   : null
               }
@@ -298,6 +299,11 @@ export default async function EditorialArticleDetailPage({
               <div className="rounded-[1rem] border border-white/8 bg-black/16 p-4">
                 Published: {formatDate(article.publishedAt)}
               </div>
+              {article.sourcePublishedAt ? (
+                <div className="rounded-[1rem] border border-white/8 bg-black/16 p-4">
+                  Originally posted by source: {formatDate(article.sourcePublishedAt)}
+                </div>
+              ) : null}
             </div>
 
             <form action={workflowAction} className="mt-5 space-y-3">

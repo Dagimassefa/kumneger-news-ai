@@ -16,7 +16,7 @@ import { ReaderModule } from "./reader/reader.module";
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
-      envFilePath: "../../.env"
+      envFilePath: ["../../.env.sandbox.local", "../../.env"]
     }),
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],

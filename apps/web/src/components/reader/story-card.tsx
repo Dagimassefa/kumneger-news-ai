@@ -1,3 +1,8 @@
+type StoryCardFactCheck = {
+  verdict: "supported" | "refuted" | "mixed" | "insufficient";
+  credibilityScore: number;
+};
+
 type StoryCardProps = {
   access: string;
   authorName: string;
@@ -7,6 +12,26 @@ type StoryCardProps = {
   headline: string;
   summary: string;
   heroImageUrl?: string | null;
+  publishedAt?: string | null;
+  factCheck?: StoryCardFactCheck | null;
+};
+
+function formatPublishedAt(value?: string | null) {
+  if (!value) {
+    return null;
+  }
+
+  return new Intl.DateTimeFormat("en-US", {
+    dateStyle: "medium",
+    timeStyle: "short"
+  }).format(new Date(value));
+}
+
+const verdictCopy: Record<StoryCardFactCheck["verdict"], { label: string; className: string }> = {
+  supported: { label: "Likely Supported", className: "border-[rgba(47,106,81,0.3)] bg-[var(--color-success-soft)] text-[var(--color-success)]" },
+  refuted: { label: "Likely False", className: "border-[rgba(161,76,47,0.3)] bg-[var(--color-warning-soft)] text-[var(--color-accent)]" },
+  mixed: { label: "Mixed Evidence", className: "border-[rgba(161,76,47,0.3)] bg-[var(--color-warning-soft)] text-[var(--color-accent)]" },
+  insufficient: { label: "Unverified", className: "border-[var(--color-line)] bg-white/70 text-[var(--color-ink-soft)]" }
 };
 
 export function StoryCard({
@@ -17,11 +42,15 @@ export function StoryCard({
   href,
   headline,
   summary,
-  heroImageUrl
+  heroImageUrl,
+  publishedAt,
+  factCheck
 }: StoryCardProps) {
+  const publishedLabel = formatPublishedAt(publishedAt);
+  const verdict = factCheck ? verdictCopy[factCheck.verdict] : null;
   return (
     <article className="group overflow-hidden rounded-[2rem] border border-[var(--color-line)] bg-[var(--color-surface)] shadow-[var(--shadow-soft)] transition duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-strong)]">
-      <a href={href} className="block aspect-[16/9] overflow-hidden bg-[var(--color-line)]">
+      <a href={href} className="relative block aspect-[16/9] overflow-hidden bg-[var(--color-line)]">
         {heroImageUrl ? (
           <img
             src={heroImageUrl}
@@ -35,6 +64,13 @@ export function StoryCard({
             </span>
           </div>
         )}
+        {verdict ? (
+          <span
+            className={`absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold shadow-[var(--shadow-soft)] ${verdict.className}`}
+          >
+            {factCheck?.credibilityScore}% · {verdict.label}
+          </span>
+        ) : null}
       </a>
 
       <div className="p-6">
@@ -58,6 +94,11 @@ export function StoryCard({
           {headline}
         </h2>
         <p className="mt-4 text-sm leading-7 text-[var(--color-ink-muted)]">{summary}</p>
+        {publishedLabel ? (
+          <p className="mt-3 text-xs uppercase tracking-[0.18em] text-[var(--color-ink-soft)]">
+            Published {publishedLabel}
+          </p>
+        ) : null}
 
         <div className="mt-6 flex items-center justify-between gap-4">
           <a

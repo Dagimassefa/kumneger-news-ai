@@ -9,6 +9,7 @@ import {
   toggleNewsSourceActive,
   updateAutoPublishThreshold
 } from "./actions";
+import { ScrapeProgress } from "./scrape-progress";
 
 function getMessage(searchParams?: { created?: string; updated?: string; deleted?: string; ran?: string; error?: string }) {
   if (!searchParams) {
@@ -22,6 +23,7 @@ function getMessage(searchParams?: { created?: string; updated?: string; deleted
   if (searchParams.updated === "settings") return { text: "Auto-publish threshold updated.", isError: false };
   if (searchParams.updated) return { text: "News source updated.", isError: false };
   if (searchParams.error === "offline") return { text: "The API is offline right now. Start the backend and retry.", isError: true };
+  if (searchParams.error === "running") return { text: "A scrape is already running — wait for it to finish.", isError: true };
   if (searchParams.error) return { text: "That action could not be completed.", isError: true };
   return null;
 }
@@ -74,6 +76,8 @@ export default async function EditorialSourcesPage({
           {message.text}
         </div>
       ) : null}
+
+      <ScrapeProgress />
 
       {sourcesResult.isFallback ? (
         <div className="mb-6 rounded-3xl border border-[var(--color-gold)]/25 bg-[rgba(228,182,77,0.08)] px-5 py-4 text-sm text-[var(--color-mist)]">

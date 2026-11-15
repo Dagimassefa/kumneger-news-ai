@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, UseGuards } from "@nestjs/common";
+import { Body, ConflictException, Controller, Delete, Get, Param, Patch, Post, UseGuards } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { CurrentUser } from "../auth/decorators/current-user.decorator";
@@ -66,13 +66,29 @@ export class IngestionController {
   @Roles(...MANAGE_ROLES)
   @Post("run")
   runAll() {
-    return this.ingestionService.runAllSources();
+    if (this.ingestionService.isRunning()) {
+      throw new ConflictException("A scrape is already running.");
+    }
+
+    this.ingestionService.runAllSources().catch(() => undefined);
+    return { started: true };
   }
 
   @Roles(...MANAGE_ROLES)
   @Post("sources/:id/run")
   runSource(@Param("id") id: string) {
-    return this.ingestionService.runSourceById(id);
+    if (this.ingestionService.isRunning()) {
+      throw new ConflictException("A scrape is already running.");
+    }
+
+    this.ingestionService.runSourceById(id).catch(() => undefined);
+    return { started: true };
+  }
+
+  @Roles(...VIEW_ROLES)
+  @Get("run/status")
+  getRunStatus() {
+    return this.ingestionService.getRunStatus();
   }
 
   @Roles(...VIEW_ROLES)

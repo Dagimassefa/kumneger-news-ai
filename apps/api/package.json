@@ -3,6 +3,8 @@
   "private": true,
   "version": "0.1.0",
   "scripts": {
+    "start": "node dist/main.js",
+    "test": "node --test test/*.test.cjs",
     "dev": "nest start --watch",
     "build": "nest build",
     "lint": "tsc --noEmit",

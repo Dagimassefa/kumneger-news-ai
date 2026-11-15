@@ -84,14 +84,19 @@ export async function deleteNewsSource(id: string) {
 }
 
 export async function runAllSources() {
+  let response: Response;
   try {
-    const response = await authorizedFetch("/run", { method: "POST" });
-
-    if (!response.ok) {
-      redirect("/editorial/sources?error=run");
-    }
+    response = await authorizedFetch("/run", { method: "POST" });
   } catch {
     redirect("/editorial/sources?error=offline");
+  }
+
+  if (response.status === 409) {
+    redirect("/editorial/sources?error=running");
+  }
+
+  if (!response.ok) {
+    redirect("/editorial/sources?error=run");
   }
 
   revalidatePath("/editorial/sources");
@@ -100,14 +105,19 @@ export async function runAllSources() {
 }
 
 export async function runSingleSource(id: string) {
+  let response: Response;
   try {
-    const response = await authorizedFetch(`/sources/${id}/run`, { method: "POST" });
-
-    if (!response.ok) {
-      redirect("/editorial/sources?error=run");
-    }
+    response = await authorizedFetch(`/sources/${id}/run`, { method: "POST" });
   } catch {
     redirect("/editorial/sources?error=offline");
+  }
+
+  if (response.status === 409) {
+    redirect("/editorial/sources?error=running");
+  }
+
+  if (!response.ok) {
+    redirect("/editorial/sources?error=run");
   }
 
   revalidatePath("/editorial/sources");

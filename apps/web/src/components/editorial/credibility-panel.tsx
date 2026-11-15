@@ -17,7 +17,19 @@ type OriginPanelData = {
   sourceName: string;
   sourceUrl: string | null;
   language: string;
+  publishedAt?: string | null;
 };
+
+function formatOriginDate(value?: string | null) {
+  if (!value) {
+    return null;
+  }
+
+  return new Intl.DateTimeFormat("en-US", {
+    dateStyle: "medium",
+    timeStyle: "short"
+  }).format(new Date(value));
+}
 
 const verdictCopy: Record<FactCheckPanelData["verdict"], { label: string; tone: string }> = {
   supported: { label: "Likely Supported", tone: "border-emerald-400/30 bg-emerald-300/10 text-emerald-200" },
@@ -95,6 +107,11 @@ export function CredibilityPanel({
       {origin ? (
         <div className={factCheck ? "mt-5 border-t border-white/10 pt-4" : "mt-4"}>
           <p className="text-xs uppercase tracking-[0.2em] text-[var(--color-mist,#c9c0b3)]">Original source</p>
+          {formatOriginDate(origin.publishedAt) ? (
+            <p className="mt-1 text-sm text-[var(--color-paper,#f4ebdf)]">
+              Originally posted {formatOriginDate(origin.publishedAt)}
+            </p>
+          ) : null}
           {origin.sourceUrl ? (
             <a
               href={origin.sourceUrl}

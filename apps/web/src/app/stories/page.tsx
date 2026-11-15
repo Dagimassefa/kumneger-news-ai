@@ -1,15 +1,25 @@
-﻿import { getReaderHome } from "@/lib/reader/reader-api";
+﻿import { getReaderFeed, getReaderHome } from "@/lib/reader/reader-api";
 
 import { PublicSiteShell } from "@/components/reader/public-site-shell";
 import { StoryCard } from "@/components/reader/story-card";
 
 export default async function StoriesPage() {
-  const { data: home, isFallback } = await getReaderHome();
+  const [{ data: home, isFallback }, { data: latestStories }] = await Promise.all([
+    getReaderHome(),
+    getReaderFeed()
+  ]);
   const sections = [
+    {
+      title: "Latest news",
+      description: "The newest stories published, most recent first.",
+      items: latestStories.slice(0, 6),
+      eyebrow: "Just in"
+    },
     {
       title: "Top stories",
       description: "Editorially strong stories and pinned coverage.",
-      items: home.topStories
+      items: home.topStories,
+      eyebrow: "Top pick"
     },
     {
       title:
@@ -20,12 +30,14 @@ export default async function StoriesPage() {
         home.personalizationMode === "affinity_personalized"
           ? "Based on your recent reading patterns across categories and tags."
           : "Fallback picks while we learn more about your reading interests.",
-      items: home.recommendedStories
+      items: home.recommendedStories,
+      eyebrow: "Recommended"
     },
     {
       title: "Trending now",
       description: "Stories getting the most reader attention this month.",
-      items: home.trendingStories
+      items: home.trendingStories,
+      eyebrow: "Trending"
     }
   ];
 
@@ -70,7 +82,7 @@ export default async function StoriesPage() {
         </header>
 
         <div className="mt-10 space-y-12">
-          {sections.map((section, index) => (
+          {sections.map((section) => (
             <section key={section.title}>
               <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
                 <div>
@@ -91,11 +103,13 @@ export default async function StoriesPage() {
                     access={article.access}
                     authorName={article.authorName}
                     category={article.categories[0]?.name ?? "General"}
-                    eyebrow={index === 0 ? "Top pick" : index === 1 ? "Recommended" : "Trending"}
+                    eyebrow={section.eyebrow}
                     href={`/stories/${article.slug}`}
                     headline={article.headline}
                     summary={article.summary}
                     heroImageUrl={article.heroImageUrl}
+                    publishedAt={article.publishedAt}
+                    factCheck={article.factCheck}
                   />
                 ))}
               </div>

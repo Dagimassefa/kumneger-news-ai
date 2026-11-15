@@ -1,15 +1,28 @@
-import { Injectable, Logger } from "@nestjs/common";
+import { Injectable, Logger, OnModuleInit } from "@nestjs/common";
 import type { TranslationPipeline } from "@huggingface/transformers";
 import { Translator } from "./translator.interface";
 import { resolveNllbCode } from "./nllb-language-codes";
+import { ConfigService } from "@nestjs/config";
 
 const MODEL_ID = "Xenova/nllb-200-distilled-600M";
 const MAX_INPUT_CHARS = 2000;
 
 @Injectable()
-export class NllbTranslationService implements Translator {
+export class NllbTranslationService implements Translator, OnModuleInit {
   private readonly logger = new Logger(NllbTranslationService.name);
   private pipelinePromise: Promise<TranslationPipeline> | null = null;
+
+  constructor(private readonly config: ConfigService) {}
+
+  onModuleInit() {
+    const provider = this.config.get<string>("TRANSLATION_PROVIDER",
+      this.config.get<string>("AI_PROVIDER", "cfa") === "cfa" ? "cfa" : "nllb");
+    if (provider !== "nllb") return;
+    this.logger.log(`Warming up ${MODEL_ID}...`);
+    void this.getPipeline()
+      .then(() => this.logger.log(`${MODEL_ID} is ready.`))
+      .catch((error) => this.logger.warn(`Failed to warm up ${MODEL_ID}: ${(error as Error).message}`));
+  }
 
   private async getPipeline(): Promise<TranslationPipeline> {
     if (!this.pipelinePromise) {

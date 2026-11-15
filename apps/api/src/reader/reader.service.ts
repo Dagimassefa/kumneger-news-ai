@@ -43,8 +43,6 @@ export class ReaderService {
         factCheckReport: true
       },
       order: {
-        featured: "DESC",
-        pinned: "DESC",
         publishedAt: "DESC",
         updatedAt: "DESC"
       },
@@ -266,6 +264,7 @@ export class ReaderService {
       featured: article.featured,
       pinned: article.pinned,
       publishedAt: article.publishedAt,
+      sourcePublishedAt: article.sourcePublishedAt,
       origin: article.originSource
         ? {
             sourceName: article.originSource.name,

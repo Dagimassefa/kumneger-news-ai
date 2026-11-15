@@ -39,6 +39,7 @@ export const editorialArticles = [
     access: "metered" as EditorialAccess,
     author: "Meron Bekele",
     updatedAt: "August 3, 2026",
+    published: "Not published",
     tags: ["Economy", "Policy", "Trade"],
     category: "Business",
     featured: true
@@ -50,6 +51,7 @@ export const editorialArticles = [
     access: "subscriber_only" as EditorialAccess,
     author: "Samuel Tadesse",
     updatedAt: "August 2, 2026",
+    published: "Not published",
     tags: ["Media", "Analysis"],
     category: "Opinion",
     featured: false
@@ -61,6 +63,7 @@ export const editorialArticles = [
     access: "metered" as EditorialAccess,
     author: "Liya Zerihun",
     updatedAt: "August 1, 2026",
+    published: "Scheduled — not yet live",
     tags: ["Startups", "Economy", "Tech"],
     category: "Technology",
     featured: true
@@ -72,6 +75,7 @@ export const editorialArticles = [
     access: "free" as EditorialAccess,
     author: "Rahel Gebru",
     updatedAt: "July 31, 2026",
+    published: "July 31, 2026, 9:15 AM",
     tags: ["Culture", "Language"],
     category: "Culture",
     featured: false

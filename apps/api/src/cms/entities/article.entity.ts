@@ -69,6 +69,9 @@ export class ArticleEntity {
   publishedAt!: Date | null;
 
   @Column({ type: "datetime", nullable: true })
+  sourcePublishedAt!: Date | null;
+
+  @Column({ type: "datetime", nullable: true })
   scheduledFor!: Date | null;
 
   @Column({ type: "int", default: 1 })

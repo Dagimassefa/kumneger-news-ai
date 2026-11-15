@@ -26,9 +26,34 @@ export type SourceRunSummary = {
   failed: number;
 };
 
+export type IngestionRunStatus = {
+  running: boolean;
+  startedAt: Date | null;
+  finishedAt: Date | null;
+  totalSources: number;
+  completedSources: number;
+  currentSourceName: string | null;
+  currentArticleIndex: number;
+  currentArticleCount: number;
+  summaries: SourceRunSummary[];
+  error: string | null;
+};
+
 @Injectable()
 export class IngestionService {
   private readonly logger = new Logger(IngestionService.name);
+  private runStatus: IngestionRunStatus = {
+    running: false,
+    startedAt: null,
+    finishedAt: null,
+    totalSources: 0,
+    completedSources: 0,
+    currentSourceName: null,
+    currentArticleIndex: 0,
+    currentArticleCount: 0,
+    summaries: [],
+    error: null
+  };
 
   constructor(
     @InjectRepository(NewsSourceEntity)
@@ -45,15 +70,47 @@ export class IngestionService {
     private readonly cmsService: CmsService
   ) {}
 
+  isRunning(): boolean {
+    return this.runStatus.running;
+  }
+
+  getRunStatus(): IngestionRunStatus {
+    return { ...this.runStatus, summaries: [...this.runStatus.summaries] };
+  }
+
   async runAllSources(): Promise<SourceRunSummary[]> {
     const sources = await this.newsSourceRepository.find({ where: { active: true } });
-    const summaries: SourceRunSummary[] = [];
 
-    for (const source of sources) {
-      summaries.push(await this.runSource(source));
+    this.runStatus = {
+      running: true,
+      startedAt: new Date(),
+      finishedAt: null,
+      totalSources: sources.length,
+      completedSources: 0,
+      currentSourceName: null,
+      currentArticleIndex: 0,
+      currentArticleCount: 0,
+      summaries: [],
+      error: null
+    };
+
+    try {
+      for (const source of sources) {
+        this.runStatus.currentSourceName = source.name;
+        const summary = await this.runSource(source);
+        this.runStatus.summaries.push(summary);
+        this.runStatus.completedSources += 1;
+      }
+
+      return this.runStatus.summaries;
+    } catch (error) {
+      this.runStatus.error = (error as Error).message;
+      throw error;
+    } finally {
+      this.runStatus.running = false;
+      this.runStatus.currentSourceName = null;
+      this.runStatus.finishedAt = new Date();
     }
-
-    return summaries;
   }
 
   async runSourceById(sourceId: string): Promise<SourceRunSummary> {
@@ -63,7 +120,32 @@ export class IngestionService {
       throw new NotFoundException(`News source ${sourceId} not found`);
     }
 
-    return this.runSource(source);
+    this.runStatus = {
+      running: true,
+      startedAt: new Date(),
+      finishedAt: null,
+      totalSources: 1,
+      completedSources: 0,
+      currentSourceName: source.name,
+      currentArticleIndex: 0,
+      currentArticleCount: 0,
+      summaries: [],
+      error: null
+    };
+
+    try {
+      const summary = await this.runSource(source);
+      this.runStatus.summaries.push(summary);
+      this.runStatus.completedSources = 1;
+      return summary;
+    } catch (error) {
+      this.runStatus.error = (error as Error).message;
+      throw error;
+    } finally {
+      this.runStatus.running = false;
+      this.runStatus.currentSourceName = null;
+      this.runStatus.finishedAt = new Date();
+    }
   }
 
   private async runSource(source: NewsSourceEntity): Promise<SourceRunSummary> {
@@ -81,8 +163,12 @@ export class IngestionService {
     const adapter = this.sourceAdapterRegistry.resolve(source.type);
     const rawArticles = await adapter.fetchLatest(source);
     summary.fetched = rawArticles.length;
+    this.runStatus.currentArticleCount = rawArticles.length;
+    this.runStatus.currentArticleIndex = 0;
 
     for (const rawArticle of rawArticles) {
+      this.runStatus.currentArticleIndex += 1;
+
       const exists = await this.ingestedArticleRepository.findOne({
         where: { sourceUrl: rawArticle.sourceUrl }
       });
@@ -146,7 +232,9 @@ export class IngestionService {
         translatedSummary,
         translationStatus: needsTranslation ? TranslationStatus.TRANSLATED : TranslationStatus.NOT_NEEDED,
         embedding,
-        fetchedAt: rawArticle.publishedAt ?? new Date()
+        embeddingModel: this.factCheckService.embeddingModel,
+        fetchedAt: new Date(),
+        sourcePublishedAt: rawArticle.publishedAt
       })
     );
 
@@ -197,6 +285,7 @@ export class IngestionService {
     const article = await this.articleRepository.findOneOrFail({ where: { id: created.id } });
     article.originSourceId = source.id;
     article.originSourceUrl = ingestedArticle.sourceUrl;
+    article.sourcePublishedAt = ingestedArticle.sourcePublishedAt;
     return this.articleRepository.save(article);
   }
 

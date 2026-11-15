@@ -1,0 +1,51 @@
+services:
+  - type: web
+    name: kumneger-api
+    runtime: node
+    plan: starter
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter @kumneger/api build
+    startCommand: pnpm --filter @kumneger/api start
+    healthCheckPath: /api/health
+    disk:
+      name: uploads
+      mountPath: /var/data/uploads
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: 22.16.0
+      - key: NODE_ENV
+        value: production
+      - key: AI_PROVIDER
+        value: cfa
+      - key: TRANSLATION_PROVIDER
+        value: cfa
+      - key: CFA_GATEWAY_URL
+        value: https://gateway.sandbox.codeforafrica.org
+      - key: CFA_CHAT_MODEL
+        value: bedrock-amazon-nova-lite-v1-0
+      - key: CFA_EMBEDDING_MODEL
+        value: bedrock-amazon-titan-embed-text-v2-0
+      - key: CFA_API_KEY
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: EDITORIAL_BOOTSTRAP_KEY
+        generateValue: true
+      - key: CORS_ORIGIN
+        sync: false
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        sync: false
+      - key: DB_NAME
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_SSL
+        value: "true"
+      - key: DB_SYNCHRONIZE
+        value: "false"
+      - key: UPLOADS_DIR
+        value: /var/data/uploads

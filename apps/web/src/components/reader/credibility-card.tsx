@@ -10,7 +10,19 @@ type Origin = {
   sourceName: string;
   sourceUrl: string | null;
   language: string;
+  publishedAt?: string | null;
 };
+
+function formatOriginDate(value?: string | null) {
+  if (!value) {
+    return null;
+  }
+
+  return new Intl.DateTimeFormat("en-US", {
+    dateStyle: "medium",
+    timeStyle: "short"
+  }).format(new Date(value));
+}
 
 const verdictCopy: Record<FactCheck["verdict"], { label: string; className: string }> = {
   supported: { label: "Likely Supported", className: "text-[var(--color-success)]" },
@@ -74,12 +86,18 @@ export function CredibilityCard({ factCheck, origin }: { factCheck: FactCheck | 
         </div>
       ) : null}
 
+      {formatOriginDate(origin?.publishedAt) ? (
+        <p className={`text-sm text-[var(--color-ink-muted)] ${factCheck ? "mt-5" : "mt-3"}`}>
+          Originally posted {formatOriginDate(origin?.publishedAt)}
+        </p>
+      ) : null}
+
       {origin?.sourceUrl ? (
         <a
           href={origin.sourceUrl}
           target="_blank"
           rel="noreferrer noopener"
-          className={`inline-flex rounded-full bg-[var(--color-accent)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--color-accent-strong)] ${factCheck ? "mt-5" : "mt-3"}`}
+          className="mt-3 inline-flex rounded-full bg-[var(--color-accent)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--color-accent-strong)]"
         >
           Read the full story at {origin.sourceName} →
         </a>

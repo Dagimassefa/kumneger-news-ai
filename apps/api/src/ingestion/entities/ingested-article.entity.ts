@@ -52,11 +52,17 @@ export class IngestedArticleEntity {
   @Column({ type: "simple-json", nullable: true })
   embedding!: number[] | null;
 
+  @Column({ type: "varchar", length: 160, nullable: true })
+  embeddingModel!: string | null;
+
   @Column({ type: "uuid", nullable: true })
   articleId!: string | null;
 
   @Column({ type: "datetime" })
   fetchedAt!: Date;
+
+  @Column({ type: "datetime", nullable: true })
+  sourcePublishedAt!: Date | null;
 
   @CreateDateColumn()
   createdAt!: Date;

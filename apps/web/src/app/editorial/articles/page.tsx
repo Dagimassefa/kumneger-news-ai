@@ -10,6 +10,17 @@ function formatUpdatedAt(value: string) {
   }).format(new Date(value));
 }
 
+function formatPublishedAt(value: string | null) {
+  if (!value) {
+    return "Not published";
+  }
+
+  return new Intl.DateTimeFormat("en-US", {
+    dateStyle: "medium",
+    timeStyle: "short"
+  }).format(new Date(value));
+}
+
 export default async function EditorialArticlesPage({
   searchParams
 }: {
@@ -30,6 +41,7 @@ export default async function EditorialArticlesPage({
           access: article.access,
           author: article.authorName,
           updatedAt: formatUpdatedAt(article.updatedAt),
+          published: formatPublishedAt(article.publishedAt),
           tags: article.tags.map((tag) => tag.name),
           category: article.categories[0]?.name ?? "Unassigned",
           featured: article.featured || article.pinned
@@ -103,6 +115,7 @@ export default async function EditorialArticlesPage({
                 <th className="pb-3 font-medium">Author</th>
                 <th className="pb-3 font-medium">Category</th>
                 <th className="pb-3 font-medium">Tags</th>
+                <th className="pb-3 font-medium">Published</th>
                 <th className="pb-3 font-medium">Updated</th>
               </tr>
             </thead>
@@ -131,6 +144,7 @@ export default async function EditorialArticlesPage({
                   <td className="px-4 py-4 text-[var(--color-mist)]">{article.author}</td>
                   <td className="px-4 py-4 text-[var(--color-mist)]">{article.category}</td>
                   <td className="px-4 py-4 text-[var(--color-mist)]">{article.tags.join(", ")}</td>
+                  <td className="px-4 py-4 text-[var(--color-mist)]">{article.published}</td>
                   <td className="rounded-r-3xl px-4 py-4 text-[var(--color-mist)]">{article.updatedAt}</td>
                 </tr>
               ))}

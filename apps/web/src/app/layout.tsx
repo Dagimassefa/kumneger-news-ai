@@ -1,17 +1,19 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Manrope } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-const displayFont = Cormorant_Garamond({
-  subsets: ["latin"],
+const displayFont = localFont({
+  src: "./fonts/cormorant-garamond.ttf",
   variable: "--font-display",
-  weight: ["500", "600", "700"]
+  weight: "300 700",
+  display: "swap"
 });
 
-const bodyFont = Manrope({
-  subsets: ["latin"],
+const bodyFont = localFont({
+  src: "./fonts/manrope.ttf",
   variable: "--font-body",
-  weight: ["400", "500", "600", "700"]
+  weight: "200 800",
+  display: "swap"
 });
 
 export const metadata: Metadata = {

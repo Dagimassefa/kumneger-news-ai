@@ -4,9 +4,10 @@ apps/web/.next-runtime
 dist
 coverage
 .turbo
+.vercel
+.deployment-tools
 .env
 .env.local
 .env.*.local
-pnpm-lock.yaml
 *.tsbuildinfo
 /apps/api/uploads

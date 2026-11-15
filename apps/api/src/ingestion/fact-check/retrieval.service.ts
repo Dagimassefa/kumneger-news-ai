@@ -22,7 +22,8 @@ export class RetrievalService {
 
   async findEvidence(
     embedding: number[],
-    excludeIngestedArticleId: string
+    excludeIngestedArticleId: string,
+    embeddingModel: string
   ): Promise<EvidenceCandidate[]> {
     if (embedding.length === 0) {
       return [];
@@ -40,6 +41,7 @@ export class RetrievalService {
 
     return corpus
       .filter((item) => item.id !== excludeIngestedArticleId && item.embedding && item.embedding.length > 0)
+      .filter((item) => (item.embeddingModel ?? "Xenova/LaBSE") === embeddingModel && item.embedding?.length === embedding.length)
       .map((item) => ({
         ingestedArticle: item,
         similarity: cosineSimilarity(embedding, item.embedding as number[])
