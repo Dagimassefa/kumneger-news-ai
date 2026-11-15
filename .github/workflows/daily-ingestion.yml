@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "17 3 * * *"
   workflow_dispatch:
+    inputs:
+      verify_only:
+        description: Verify connectivity and authentication without running paid AI requests
+        type: boolean
+        default: false
 
 permissions: {}
 
@@ -18,6 +23,7 @@ jobs:
     env:
       API_URL: ${{ vars.INGESTION_API_URL }}
       CRON_SECRET: ${{ secrets.INGESTION_CRON_SECRET }}
+      VERIFY_ONLY: ${{ inputs.verify_only }}
     steps:
       - name: Start and monitor ingestion
         shell: bash
@@ -36,6 +42,11 @@ jobs:
           }
           async function main() {
             await request('/api/health');
+            if (process.env.VERIFY_ONLY === 'true') {
+              await request('/api/ingestion/scheduled/status');
+              console.log('API connectivity and scheduled-job authentication verified.');
+              return;
+            }
             const run = await request('/api/ingestion/scheduled', 'POST');
             if (!run.startedAt) throw new Error('API did not return a run identifier');
             console.log('Monitoring ingestion run', run.startedAt);
