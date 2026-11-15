@@ -21,6 +21,11 @@ export function ImageUploader({
   const inputRef = useRef<HTMLInputElement>(null);
 
   async function uploadFile(file: File) {
+    if (file.size > 4 * 1024 * 1024) {
+      setStatus("error");
+      setError("Images must be 4 MB or smaller.");
+      return;
+    }
     if (!file.type.startsWith("image/")) {
       setStatus("error");
       setError("Only image files are supported.");

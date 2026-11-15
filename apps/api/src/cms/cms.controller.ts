@@ -12,9 +12,10 @@ import {
   UseInterceptors
 } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
-import { randomUUID } from "node:crypto";
-import { extname, join } from "node:path";
-import { diskStorage } from "multer";
+import { memoryStorage } from "multer";
+import { InjectRepository } from "@nestjs/typeorm";
+import { Repository } from "typeorm";
+import { UploadEntity } from "./entities/upload.entity";
 import { CurrentUser } from "../auth/decorators/current-user.decorator";
 import { Roles } from "../auth/decorators/roles.decorator";
 import { JwtAuthGuard } from "../auth/guards/jwt-auth.guard";
@@ -32,7 +33,10 @@ import { EditorialRole } from "./enums/editorial-role.enum";
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Controller("cms")
 export class CmsController {
-  constructor(private readonly cmsService: CmsService) {}
+  constructor(
+    private readonly cmsService: CmsService,
+    @InjectRepository(UploadEntity) private readonly uploads: Repository<UploadEntity>
+  ) {}
 
   @Roles(
     EditorialRole.WRITER,
@@ -54,13 +58,8 @@ export class CmsController {
   @Post("uploads")
   @UseInterceptors(
     FileInterceptor("file", {
-      storage: diskStorage({
-        destination: process.env.UPLOADS_DIR || join(process.cwd(), "uploads"),
-        filename: (_request, file, callback) => {
-          callback(null, `${randomUUID()}${extname(file.originalname).toLowerCase()}`);
-        }
-      }),
-      limits: { fileSize: 8 * 1024 * 1024 },
+      storage: memoryStorage(),
+      limits: { fileSize: 4 * 1024 * 1024 },
       fileFilter: (_request, file, callback) => {
         if (!/^image\/(png|jpe?g|webp|gif|avif)$/.test(file.mimetype)) {
           callback(new BadRequestException("Only PNG, JPEG, WebP, GIF, or AVIF images are allowed."), false);
@@ -71,12 +70,13 @@ export class CmsController {
       }
     })
   )
-  uploadImage(@UploadedFile() file?: Express.Multer.File) {
+  async uploadImage(@UploadedFile() file?: Express.Multer.File) {
     if (!file) {
       throw new BadRequestException("No file was uploaded.");
     }
 
-    return { path: `/uploads/${file.filename}` };
+    const upload = await this.uploads.save(this.uploads.create({ mimeType: file.mimetype, data: file.buffer }));
+    return { path: `/api/uploads/${upload.id}` };
   }
 
   @Roles(

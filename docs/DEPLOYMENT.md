@@ -1,5 +1,34 @@
 # CfA Sandbox and deployment
 
+## Current free hosting configuration
+
+The selected deployment uses a free Render API, a Vercel frontend, and a
+MySQL-compatible TiDB Cloud Starter database. `render.yaml` now selects `free`
+and does not attach a disk. Images up to 4 MB are stored in the `uploads` database
+table and served from `/api/uploads/:id`, so restarts do not delete new uploads.
+Existing file-based uploads must be transferred separately if retaining old data.
+Run `docs/migrations/2026-11-15-database-uploads.sql` on existing schemas.
+
+Set `INGESTION_SCHEDULER_ENABLED=false` and a random `INGESTION_CRON_SECRET` on
+Render. `.github/workflows/daily-ingestion.yml` starts daily scraping around
+06:17 Africa/Nairobi (03:17 UTC; GitHub may delay scheduled jobs). Set the same
+secret as the repository Actions secret `INGESTION_CRON_SECRET` and set repository
+variable `INGESTION_API_URL` to the API's public origin.
+
+The workflow wakes the API, starts a protected scraping run, and polls every
+20 seconds until completion, failure, or a 40-minute monitoring limit. It detects
+service restarts and reports incomplete runs; it does not automatically retry
+paid AI requests. Duplicated article URLs are skipped on the next run. Manual
+scraping still works while the editorial progress screen polls the service.
+Use only one API instance. Progress and locks remain in memory.
+
+Render free services sleep after inactivity and can restart; the first request
+after sleep can take about a minute. GitHub Actions minutes (for private repos),
+Render's shared free hours/bandwidth, TiDB's free quota, and the Sandbox allowance
+still apply. This is a demo setup with these service limits, not an uptime guarantee.
+The paid Render disk instructions later in this document describe the earlier
+alternative; the current free configuration does not use that disk.
+
 The API now defaults to `AI_PROVIDER=cfa`. Translation and evidence comparison use
 `bedrock-amazon-nova-lite-v1-0`; embeddings use `bedrock-amazon-titan-embed-text-v2-0`.
 These model IDs were verified against the team's authenticated `/v1/models` endpoint.

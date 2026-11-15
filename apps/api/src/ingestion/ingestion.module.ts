@@ -23,6 +23,7 @@ import { GoogleTranslationService } from "./translation/google-translation.servi
 import { NllbTranslationService } from "./translation/nllb-translation.service";
 import { TranslationService } from "./translation/translation.service";
 import { CfaSandboxService } from "./cfa-sandbox.service";
+import { ScheduledIngestionController } from "./scheduler/scheduled-ingestion.controller";
 
 @Injectable()
 class NewsSourceSeeder implements OnModuleInit {
@@ -58,7 +59,7 @@ class NewsSourceSeeder implements OnModuleInit {
       ArticleEntity
     ])
   ],
-  controllers: [IngestionController],
+  controllers: [IngestionController, ScheduledIngestionController],
   providers: [
     CfaSandboxService,
     IngestionService,

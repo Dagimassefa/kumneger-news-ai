@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { Injectable, Logger, NotFoundException } from "@nestjs/common";
+import { ConflictException, Injectable, Logger, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { IsNull, Not, Repository } from "typeorm";
 import { CmsService } from "../cms/cms.service";
@@ -79,13 +79,13 @@ export class IngestionService {
   }
 
   async runAllSources(): Promise<SourceRunSummary[]> {
-    const sources = await this.newsSourceRepository.find({ where: { active: true } });
+    if (this.runStatus.running) throw new ConflictException("A scrape is already running.");
 
     this.runStatus = {
       running: true,
       startedAt: new Date(),
       finishedAt: null,
-      totalSources: sources.length,
+      totalSources: 0,
       completedSources: 0,
       currentSourceName: null,
       currentArticleIndex: 0,
@@ -95,6 +95,8 @@ export class IngestionService {
     };
 
     try {
+      const sources = await this.newsSourceRepository.find({ where: { active: true } });
+      this.runStatus.totalSources = sources.length;
       for (const source of sources) {
         this.runStatus.currentSourceName = source.name;
         const summary = await this.runSource(source);

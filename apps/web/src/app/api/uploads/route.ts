@@ -22,6 +22,10 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ message: "No file was provided." }, { status: 400 });
   }
 
+  if (file.size > 4 * 1024 * 1024) {
+    return NextResponse.json({ message: "Images must be 4 MB or smaller." }, { status: 413 });
+  }
+
   const forwardedFormData = new FormData();
   forwardedFormData.set("file", file, file.name);
 

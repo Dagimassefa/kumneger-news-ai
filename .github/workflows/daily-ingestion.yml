@@ -1,0 +1,56 @@
+name: Daily news ingestion
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: daily-ingestion
+  cancel-in-progress: false
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      API_URL: ${{ vars.INGESTION_API_URL }}
+      CRON_SECRET: ${{ secrets.INGESTION_CRON_SECRET }}
+    steps:
+      - name: Start and monitor ingestion
+        shell: bash
+        run: |
+          node <<'NODE'
+          const base = process.env.API_URL;
+          const secret = process.env.CRON_SECRET;
+          if (!base || !secret) throw new Error('Missing ingestion repository configuration');
+          const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+          async function request(path, method = 'GET') {
+            const response = await fetch(`${base}${path}`, {
+              method, headers: { Authorization: `Bearer ${secret}` }, signal: AbortSignal.timeout(120000)
+            });
+            if (!response.ok) throw new Error(`API returned HTTP ${response.status}`);
+            return response.json();
+          }
+          async function main() {
+            await request('/api/health');
+            const run = await request('/api/ingestion/scheduled', 'POST');
+            if (!run.startedAt) throw new Error('API did not return a run identifier');
+            console.log('Monitoring ingestion run', run.startedAt);
+            for (let poll = 0; poll < 120; poll++) {
+              await sleep(20000);
+              const status = await request('/api/ingestion/scheduled/status');
+              if (status.startedAt !== run.startedAt) throw new Error('API restarted or the run changed; incomplete items retry on the next run');
+              if (status.running) continue;
+              if (status.error || !status.finishedAt) throw new Error('Ingestion run failed');
+              const failed = status.summaries.reduce((sum, item) => sum + item.failed, 0);
+              console.log(`Completed ${status.completedSources} sources; ${failed} failed items.`);
+              if (failed) throw new Error('Some articles failed; inspect the editorial scrape status');
+              return;
+            }
+            throw new Error('Ingestion exceeded the monitoring time limit');
+          }
+          main().catch((error) => { console.error(error.message); process.exitCode = 1; });
+          NODE

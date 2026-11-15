@@ -2,14 +2,10 @@ services:
   - type: web
     name: kumneger-api
     runtime: node
-    plan: starter
-    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm --filter @kumneger/api build
+    plan: free
+    buildCommand: corepack enable && pnpm install --frozen-lockfile --filter @kumneger/api... && pnpm --filter @kumneger/api build
     startCommand: pnpm --filter @kumneger/api start
     healthCheckPath: /api/health
-    disk:
-      name: uploads
-      mountPath: /var/data/uploads
-      sizeGB: 1
     envVars:
       - key: NODE_VERSION
         value: 22.16.0
@@ -47,5 +43,7 @@ services:
         value: "true"
       - key: DB_SYNCHRONIZE
         value: "false"
-      - key: UPLOADS_DIR
-        value: /var/data/uploads
+      - key: INGESTION_SCHEDULER_ENABLED
+        value: "false"
+      - key: INGESTION_CRON_SECRET
+        sync: false
