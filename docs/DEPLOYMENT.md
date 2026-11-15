@@ -2,6 +2,20 @@
 
 ## Current free hosting configuration
 
+Deployed endpoints:
+
+- Reader site: https://kumneger-media.vercel.app
+- Editorial login: https://kumneger-media.vercel.app/editorial/login
+- API health: https://kumneger-api.onrender.com/api/health
+- Render service: `srv-dbsodkon74is73af3bv0`
+
+The initial editorial administrator's credentials are saved locally in ignored
+`.env.admin.local`. Database credentials are in ignored `.env.production.local`;
+the Sandbox key is in ignored `.env.sandbox.local`. Never commit these files.
+Production runtime secrets are configured on Render. No Sandbox or database keys
+are configured on Vercel. Chapa payments still require production credentials and
+callback configuration before accepting payments.
+
 The selected deployment uses a free Render API, a Vercel frontend, and a
 MySQL-compatible TiDB Cloud Starter database. `render.yaml` now selects `free`
 and does not attach a disk. Images up to 4 MB are stored in the `uploads` database
