@@ -1,0 +1,154 @@
+{
+  "reportPeriod": "October 12–16, 2026",
+  "timezone": "Africa/Nairobi",
+  "capturedAt": "2026-10-16T12:12:31.106Z",
+  "branch": "main",
+  "head": "80515c4365054b4ef1c0a3963496f4c2e1f25687",
+  "periodCommits": "",
+  "history": "80515c4 2026-08-29T12:30:16+03:00 Dagimassefa add automated news ingestion, translation, and fact-checking pipeline\nf59dd6d 2026-08-25T12:33:59+03:00 Dagimassefa updated news configs\n89c94da 2026-08-17T16:47:40+03:00 Dagimassefa refine editorial shell layout, scrolling, and dashboard copy\na5366f3 2026-08-11T08:51:46+03:00 Dagimassefa Build admin frontend and ignore Next runtime output\na0aa6d5 2026-08-11T08:32:03+03:00 Dagimassefa started working on the admin panel\n4c74fdc 2026-08-11T08:11:54+03:00 Dagimassefa started working on the admin panel\n49d9ac6 2026-08-09T18:01:03+03:00 Dagimassefa fixed view detail\n2b5c851 2026-08-03T09:14:56+03:00 Dagimassefa V1 of kumneger media ai",
+  "refs": "* main                80515c4 [origin/main] add automated news ingestion, translation, and fact-checking pipeline\n  remotes/origin/main 80515c4 add automated news ingestion, translation, and fact-checking pipeline",
+  "reflog": "80515c4 refs/remotes/origin/main@{2026-08-29 12:30:29 +0300}: update by push\n80515c4 refs/heads/main@{2026-08-29 12:30:16 +0300}: commit: add automated news ingestion, translation, and fact-checking pipeline\n80515c4 HEAD@{2026-08-29 12:30:16 +0300}: commit: add automated news ingestion, translation, and fact-checking pipeline\nf59dd6d refs/remotes/origin/main@{2026-08-25 12:34:08 +0300}: update by push\nf59dd6d refs/heads/main@{2026-08-25 12:33:59 +0300}: commit: updated news configs\nf59dd6d HEAD@{2026-08-25 12:33:59 +0300}: commit: updated news configs\n89c94da refs/remotes/origin/main@{2026-08-17 16:47:45 +0300}: update by push\n89c94da refs/heads/main@{2026-08-17 16:47:40 +0300}: commit: refine editorial shell layout, scrolling, and dashboard copy\n89c94da HEAD@{2026-08-17 16:47:40 +0300}: commit: refine editorial shell layout, scrolling, and dashboard copy\na5366f3 refs/remotes/origin/main@{2026-08-11 08:51:54 +0300}: update by push\na5366f3 refs/heads/main@{2026-08-11 08:51:46 +0300}: commit: Build admin frontend and ignore Next runtime output\na5366f3 HEAD@{2026-08-11 08:51:46 +0300}: commit: Build admin frontend and ignore Next runtime output\na0aa6d5 refs/remotes/origin/main@{2026-08-11 08:32:08 +0300}: update by push\na0aa6d5 refs/heads/main@{2026-08-11 08:32:03 +0300}: commit: started working on the admin panel\na0aa6d5 HEAD@{2026-08-11 08:32:03 +0300}: commit: started working on the admin panel\n4c74fdc refs/remotes/origin/main@{2026-08-11 08:12:56 +0300}: update by push\n4c74fdc refs/heads/main@{2026-08-11 08:11:54 +0300}: commit: started working on the admin panel\n4c74fdc HEAD@{2026-08-11 08:11:54 +0300}: commit: started working on the admin panel\n49d9ac6 refs/remotes/origin/main@{2026-08-09 18:02:03 +0300}: update by push\n49d9ac6 refs/heads/main@{2026-08-09 18:01:03 +0300}: commit: fixed view detail\n49d9ac6 HEAD@{2026-08-09 18:01:03 +0300}: commit: fixed view detail\n2b5c851 refs/remotes/origin/main@{2026-08-03 09:15:15 +0300}: update by push\n2b5c851 refs/heads/main@{2026-08-03 09:15:02 +0300}: Branch: renamed refs/heads/master to refs/heads/main\n2b5c851 HEAD@{2026-08-03 09:15:02 +0300}: Branch: renamed refs/heads/master to refs/heads/main\n2b5c851 refs/heads/main@{2026-08-03 09:14:56 +0300}: commit (initial): V1 of kumneger media ai",
+  "changes": [
+    {
+      "status": " M",
+      "file": "README.md",
+      "modifiedAt": "2026-10-16T11:43:24.138Z"
+    },
+    {
+      "status": " M",
+      "file": "apps/api/src/cms/entities/article.entity.ts",
+      "modifiedAt": "2026-09-02T12:43:28.937Z"
+    },
+    {
+      "status": " M",
+      "file": "apps/api/src/ingestion/entities/ingested-article.entity.ts",
+      "modifiedAt": "2026-09-02T12:43:41.325Z"
+    },
+    {
+      "status": " M",
+      "file": "apps/api/src/ingestion/fact-check/embedding.service.ts",
+      "modifiedAt": "2026-09-02T12:58:23.583Z"
+    },
+    {
+      "status": " M",
+      "file": "apps/api/src/ingestion/fact-check/nli-verifier.service.ts",
+      "modifiedAt": "2026-09-02T12:58:42.379Z"
+    },
+    {
+      "status": " M",
+      "file": "apps/api/src/ingestion/ingestion.controller.ts",
+      "modifiedAt": "2026-09-02T12:59:41.131Z"
+    },
+    {
+      "status": " M",
+      "file": "apps/api/src/ingestion/ingestion.service.ts",
+      "modifiedAt": "2026-09-02T12:59:26.186Z"
+    },
+    {
+      "status": " M",
+      "file": "apps/api/src/ingestion/sources/html-source.adapter.ts",
+      "modifiedAt": "2026-09-02T12:44:22.596Z"
+    },
+    {
+      "status": " M",
+      "file": "apps/api/src/ingestion/translation/nllb-translation.service.ts",
+      "modifiedAt": "2026-09-02T12:58:10.238Z"
+    },
+    {
+      "status": " M",
+      "file": "apps/api/src/reader/reader.service.ts",
+      "modifiedAt": "2026-09-02T12:51:58.646Z"
+    },
+    {
+      "status": " M",
+      "file": "apps/web/src/app/editorial/articles/[id]/page.tsx",
+      "modifiedAt": "2026-09-02T12:45:10.134Z"
+    },
+    {
+      "status": " M",
+      "file": "apps/web/src/app/editorial/articles/page.tsx",
+      "modifiedAt": "2026-09-02T12:46:19.713Z"
+    },
+    {
+      "status": " M",
+      "file": "apps/web/src/app/editorial/review-queue/page.tsx",
+      "modifiedAt": "2026-09-02T12:47:58.318Z"
+    },
+    {
+      "status": " M",
+      "file": "apps/web/src/app/editorial/sources/actions.ts",
+      "modifiedAt": "2026-09-02T13:03:54.393Z"
+    },
+    {
+      "status": " M",
+      "file": "apps/web/src/app/editorial/sources/page.tsx",
+      "modifiedAt": "2026-09-02T13:02:29.974Z"
+    },
+    {
+      "status": " M",
+      "file": "apps/web/src/app/stories/[slug]/page.tsx",
+      "modifiedAt": "2026-09-02T12:51:46.710Z"
+    },
+    {
+      "status": " M",
+      "file": "apps/web/src/app/stories/page.tsx",
+      "modifiedAt": "2026-09-02T12:52:34.055Z"
+    },
+    {
+      "status": " M",
+      "file": "apps/web/src/components/editorial/credibility-panel.tsx",
+      "modifiedAt": "2026-09-02T12:44:56.346Z"
+    },
+    {
+      "status": " M",
+      "file": "apps/web/src/components/reader/credibility-card.tsx",
+      "modifiedAt": "2026-09-02T12:47:46.795Z"
+    },
+    {
+      "status": " M",
+      "file": "apps/web/src/components/reader/story-card.tsx",
+      "modifiedAt": "2026-09-02T12:51:36.190Z"
+    },
+    {
+      "status": " M",
+      "file": "apps/web/src/lib/cms-api.ts",
+      "modifiedAt": "2026-09-02T12:44:42.511Z"
+    },
+    {
+      "status": " M",
+      "file": "apps/web/src/lib/editorial-demo-data.ts",
+      "modifiedAt": "2026-09-02T12:46:03.104Z"
+    },
+    {
+      "status": " M",
+      "file": "apps/web/src/lib/ingestion-api.ts",
+      "modifiedAt": "2026-09-02T12:48:42.250Z"
+    },
+    {
+      "status": " M",
+      "file": "apps/web/src/lib/reader/reader-api.ts",
+      "modifiedAt": "2026-09-02T12:44:36.773Z"
+    },
+    {
+      "status": "??",
+      "file": "PIPELINE_README.md",
+      "modifiedAt": "2026-10-16T11:39:58.414Z"
+    },
+    {
+      "status": "??",
+      "file": "apps/web/src/app/editorial/sources/scrape-progress.tsx",
+      "modifiedAt": "2026-09-02T13:01:11.398Z"
+    },
+    {
+      "status": "??",
+      "file": "apps/web/src/app/editorial/sources/status-actions.ts",
+      "modifiedAt": "2026-09-02T13:00:44.924Z"
+    },
+    {
+      "status": "??",
+      "file": "model-selection-brief.html",
+      "modifiedAt": "2026-08-31T06:08:03.677Z"
+    }
+  ],
+  "note": "Local refs and reflog only. Push dates are not commit dates. Uncommitted changes have no reliable creation date; all present changes are included as requested."
+}

@@ -1,0 +1,1069 @@
+diff --git a/README.md b/README.md
+index d7563d3..cb9104f 100644
+--- a/README.md
++++ b/README.md
+@@ -1,17 +1,136 @@
++
+ # Kumneger Media Reader Platform
+ 
++For a detailed explanation of scraping, translation, excerpt-based summaries, and credibility scoring, see [the pipeline guide](PIPELINE_README.md).
++
+ Monorepo scaffold for the Kumneger Media MVP:
+ 
+-- `apps/web`: Next.js reader-facing frontend and future CMS shell
+-- `apps/api`: NestJS REST API for auth, subscriptions, metering, CMS, and analytics
++- `apps/web`: Next.js reader-facing frontend and editorial CMS shell
++- `apps/api`: NestJS REST API for auth, subscriptions, metering, CMS, analytics, and automated news ingestion
++
++## What this is
++
++Kumneger Media is a news platform with two sides:
++
++- **A reader site** (`/stories`) that publishes articles with metered/free/subscriber-only access, personalized
++  recommendations, and a per-article credibility badge.
++- **An editorial CMS** (`/editorial`) where writers, editors, and admins draft, review, schedule, and publish
++  stories by hand — the normal newsroom workflow.
++
++On top of that, the platform can also **pull in stories automatically** from a configurable list of external news
++sources, translate them to English, cross-check them against other sources for corroborating evidence, and either
++auto-publish them or drop them into a human review queue — see below.
++
++## The AI pipeline, in plain terms
++
++This is the part worth walking through in a demo — three separate AI models run one after another, and all of
++them are **free, open-source, and run locally on our own server** (no OpenAI/Google API, no per-request cost, no
++data leaving our infrastructure).
++
++1. **Scrape** — the system visits the configured news sites/RSS feeds and grabs the newest headlines it hasn't
++   seen before. No AI yet, just fetching.
++2. **Translate (AI model #1)** — a lot of sources are in Amharic, French, Spanish, etc. Before anything else
++   happens, a translation model (Meta's NLLB-200) converts the text to English.
++3. **Understand meaning (AI model #2)** — a second model (LaBSE) reads the translated article and turns its
++   _meaning_ into a list of numbers — a "fingerprint" of what the story is actually about, not just its exact
++   words. Two articles about the same event end up with similar fingerprints even if they're written completely
++   differently or in different languages.
++4. **Find corroborating stories** — the system compares that fingerprint against everything it has already
++   collected, looking for other outlets that seem to be reporting the same story.
++5. **Fact-check the match (AI model #3)** — for each similar story it finds, a third model reads the new article
++   and the older one side by side and decides: does the older one _support_ this claim, _contradict_ it, or is it
++   unrelated? This is the actual fact-checking step — not just "same topic," but "does this source actually
++   agree."
++6. **Score credibility** — all those agree/disagree signals combine into one credibility score from 0–100,
++   weighted by how trustworthy each corroborating source is (a BBC or Reuters counts more than a random blog).
++7. **Decide** — high score + genuinely supported → published automatically, no human involved. Low score,
++   contradicted, or not enough evidence → sent to a human editor to review.
++
++**One-line pitch:** _three free, open-source AI models run one after another — translate, understand meaning, then
++cross-check for agreement across sources — before a story either publishes itself or gets handed to a human._
++
++## How the automated news pipeline works
++
++This lives in `apps/api/src/ingestion`. It runs once a day on a schedule, or on demand from
++**Editorial → Sources → "Scrape now" / "Scrape all now"**.
++
++1. **Fetch** — for each active news source, an adapter pulls the latest items:
++    - RSS sources (`rss-source.adapter.ts`) parse the feed directly (title, link, excerpt, and the source's own
++      publish date).
++    - HTML sources (`html-source.adapter.ts`) scrape a page using CSS selectors you configure per source
++      (item/title/link/excerpt/date), since not every outlet has an RSS feed.
++    - Up to 15 items per source per run; items already seen (by URL) are skipped.
++2. **Translate** — if the source isn't in English, the title and excerpt are translated to English before anything
++   else happens (see Models, below).
++3. **Draft** — a draft article is created in the CMS, tagged with the original source and URL, and the source's
++   original publish date/time is preserved separately from "when it went live on our site."
++4. **Fact-check** — the translated claim is compared against other recently ingested articles to see if anyone
++   else is reporting the same thing:
++    - The claim is turned into a semantic embedding and compared (cosine similarity) against the most recent 500
++      ingested articles; the top 5 matches above a similarity threshold become "evidence."
++    - Each evidence article is run through an entailment model against the claim to decide if it **supports**,
++      **contradicts**, or is **neutral** toward it.
++    - Evidence is weighted by how trustworthy its source is (see Trust tiers) and how similar it is to the claim,
++      then combined into a **verdict** (`supported` / `refuted` / `mixed` / `insufficient`) and a **0–100
++      credibility score**.
++5. **Publish or queue** — if the verdict is `supported` and the score clears the configurable auto-publish
++   threshold (default 75, adjustable in Editorial → Sources), the article publishes immediately, unattended.
++   Otherwise it lands in **Editorial → Review queue** for a human to approve or reject.
++
++Nothing here needs a corroborating story to already exist in a specific format — the pipeline builds its own
++evidence corpus over time from everything it has previously ingested, across all languages.
++
++## Trusted sources & trust tiers
++
++Sources are configured in Editorial → Sources (seeded starter list in
++`apps/api/src/ingestion/seed/starter-sources.ts` — outlets like BBC Amharic, DW Amharic, VOA Amharic, Washington
++Post, ScienceDaily, Fana, Nation Africa, and a few regional/language feeds). Each source has a **trust tier** that
++controls how much weight its reporting carries as evidence:
++
++| Tier | Meaning                                        | Weight |
++| ---- | ---------------------------------------------- | ------ |
++| 1    | Wire service, government, or major broadcaster | 1.0    |
++| 2    | General reputable outlet (default)             | 0.7    |
++| 3    | Lower-confidence source                        | 0.4    |
++
++A tier-1 source corroborating a claim moves the credibility score much more than a tier-3 source does. Sources can
++be added, disabled, or removed at any time from the Sources page; only active sources are scraped.
++
++## Models used (all free, self-hosted — no paid AI API required)
++
++Everything below runs locally via [`@huggingface/transformers`](https://github.com/huggingface/transformers.js)
++(the Xenova/transformers.js runtime), so there's no per-request API cost and no data leaves the server:
++
++| Task                                     | Model                                              | Where                                     |
++| ---------------------------------------- | -------------------------------------------------- | ----------------------------------------- |
++| Translation to English                   | `Xenova/nllb-200-distilled-600M` (Meta's NLLB-200) | `translation/nllb-translation.service.ts` |
++| Semantic similarity / evidence retrieval | `Xenova/LaBSE`                                     | `fact-check/embedding.service.ts`         |
++| Entailment / contradiction scoring       | `Xenova/nli-deberta-v3-xsmall`                     | `fact-check/nli-verifier.service.ts`      |
++
++These three models are loaded once and cached — the API warms them up automatically on startup so the first real
++scrape isn't slowed down waiting for a model to load. A paid Google Translate fallback exists
++(`translation/google-translation.service.ts`) and can be switched on with `TRANSLATION_PROVIDER=google` and a
++`GOOGLE_TRANSLATE_API_KEY`, but it's off by default in favor of the free local model.
++
++## Manual editorial publishing
++
++Writers, editors, managing editors, and admins can also create and publish articles by hand from
++**Editorial → Articles → New article**, completely independent of the scraping pipeline. Manually created drafts
++go through the same workflow states (draft → in review → scheduled/published → unpublished), and the exact
++date/time a story actually went live is recorded the moment someone hits "Publish" — visible on the article and
++in the article list.
++
++For scraped articles, two dates are tracked separately: the source's original publish date/time (when the outlet
++first posted it) and this platform's own `publishedAt` (when it went live here, whether that was automatic or by
++an editor approving it from the review queue).
+ 
+ ## Quick start
+ 
+ 1. Copy `.env.example` to `.env` and fill in the Aiven MySQL values from your console.
+ 2. Install dependencies:
+-   - `pnpm install`
++    - `pnpm install`
+ 3. Start the apps:
+-   - `pnpm dev`
++    - `pnpm dev`
+ 
+ Web will run on `http://localhost:3200`.
+ API health endpoint will run on `http://localhost:4000/api/health`.
+diff --git a/apps/api/src/cms/entities/article.entity.ts b/apps/api/src/cms/entities/article.entity.ts
+index 9fd50e2..326f4c9 100644
+--- a/apps/api/src/cms/entities/article.entity.ts
++++ b/apps/api/src/cms/entities/article.entity.ts
+@@ -68,6 +68,9 @@ export class ArticleEntity {
+   @Column({ type: "datetime", nullable: true })
+   publishedAt!: Date | null;
+ 
++  @Column({ type: "datetime", nullable: true })
++  sourcePublishedAt!: Date | null;
++
+   @Column({ type: "datetime", nullable: true })
+   scheduledFor!: Date | null;
+ 
+diff --git a/apps/api/src/ingestion/entities/ingested-article.entity.ts b/apps/api/src/ingestion/entities/ingested-article.entity.ts
+index 3085e58..b303513 100644
+--- a/apps/api/src/ingestion/entities/ingested-article.entity.ts
++++ b/apps/api/src/ingestion/entities/ingested-article.entity.ts
+@@ -58,6 +58,9 @@ export class IngestedArticleEntity {
+   @Column({ type: "datetime" })
+   fetchedAt!: Date;
+ 
++  @Column({ type: "datetime", nullable: true })
++  sourcePublishedAt!: Date | null;
++
+   @CreateDateColumn()
+   createdAt!: Date;
+ }
+diff --git a/apps/api/src/ingestion/fact-check/embedding.service.ts b/apps/api/src/ingestion/fact-check/embedding.service.ts
+index 043e82d..ad2bc41 100644
+--- a/apps/api/src/ingestion/fact-check/embedding.service.ts
++++ b/apps/api/src/ingestion/fact-check/embedding.service.ts
+@@ -1,13 +1,20 @@
+-import { Injectable, Logger } from "@nestjs/common";
++import { Injectable, Logger, OnModuleInit } from "@nestjs/common";
+ import type { FeatureExtractionPipeline } from "@huggingface/transformers";
+ 
+ const MODEL_ID = "Xenova/LaBSE";
+ 
+ @Injectable()
+-export class EmbeddingService {
++export class EmbeddingService implements OnModuleInit {
+   private readonly logger = new Logger(EmbeddingService.name);
+   private pipelinePromise: Promise<FeatureExtractionPipeline> | null = null;
+ 
++  onModuleInit() {
++    this.logger.log(`Warming up ${MODEL_ID}...`);
++    void this.getPipeline()
++      .then(() => this.logger.log(`${MODEL_ID} is ready.`))
++      .catch((error) => this.logger.warn(`Failed to warm up ${MODEL_ID}: ${(error as Error).message}`));
++  }
++
+   private async getPipeline(): Promise<FeatureExtractionPipeline> {
+     if (!this.pipelinePromise) {
+       this.pipelinePromise = import("@huggingface/transformers").then(
+diff --git a/apps/api/src/ingestion/fact-check/nli-verifier.service.ts b/apps/api/src/ingestion/fact-check/nli-verifier.service.ts
+index 6cd2f34..28037da 100644
+--- a/apps/api/src/ingestion/fact-check/nli-verifier.service.ts
++++ b/apps/api/src/ingestion/fact-check/nli-verifier.service.ts
+@@ -1,4 +1,4 @@
+-import { Injectable, Logger } from "@nestjs/common";
++import { Injectable, Logger, OnModuleInit } from "@nestjs/common";
+ import { ConfigService } from "@nestjs/config";
+ import type { PreTrainedModel, PreTrainedTokenizer } from "@huggingface/transformers";
+ 
+@@ -18,12 +18,20 @@ function softmax(values: number[]): number[] {
+ }
+ 
+ @Injectable()
+-export class NliVerifierService {
++export class NliVerifierService implements OnModuleInit {
+   private readonly logger = new Logger(NliVerifierService.name);
+   private loadPromise: Promise<{ tokenizer: PreTrainedTokenizer; model: PreTrainedModel }> | null = null;
+ 
+   constructor(private readonly configService: ConfigService) {}
+ 
++  onModuleInit() {
++    const modelId = this.configService.get<string>("NLI_MODEL_ID", DEFAULT_MODEL_ID);
++    this.logger.log(`Warming up ${modelId}...`);
++    void this.load()
++      .then(() => this.logger.log(`${modelId} is ready.`))
++      .catch((error) => this.logger.warn(`Failed to warm up ${modelId}: ${(error as Error).message}`));
++  }
++
+   private async load() {
+     if (!this.loadPromise) {
+       const modelId = this.configService.get<string>("NLI_MODEL_ID", DEFAULT_MODEL_ID);
+diff --git a/apps/api/src/ingestion/ingestion.controller.ts b/apps/api/src/ingestion/ingestion.controller.ts
+index 80f99f7..bbd388c 100644
+--- a/apps/api/src/ingestion/ingestion.controller.ts
++++ b/apps/api/src/ingestion/ingestion.controller.ts
+@@ -1,4 +1,4 @@
+-import { Body, Controller, Delete, Get, Param, Patch, Post, UseGuards } from "@nestjs/common";
++import { Body, ConflictException, Controller, Delete, Get, Param, Patch, Post, UseGuards } from "@nestjs/common";
+ import { InjectRepository } from "@nestjs/typeorm";
+ import { Repository } from "typeorm";
+ import { CurrentUser } from "../auth/decorators/current-user.decorator";
+@@ -66,13 +66,29 @@ export class IngestionController {
+   @Roles(...MANAGE_ROLES)
+   @Post("run")
+   runAll() {
+-    return this.ingestionService.runAllSources();
++    if (this.ingestionService.isRunning()) {
++      throw new ConflictException("A scrape is already running.");
++    }
++
++    this.ingestionService.runAllSources().catch(() => undefined);
++    return { started: true };
+   }
+ 
+   @Roles(...MANAGE_ROLES)
+   @Post("sources/:id/run")
+   runSource(@Param("id") id: string) {
+-    return this.ingestionService.runSourceById(id);
++    if (this.ingestionService.isRunning()) {
++      throw new ConflictException("A scrape is already running.");
++    }
++
++    this.ingestionService.runSourceById(id).catch(() => undefined);
++    return { started: true };
++  }
++
++  @Roles(...VIEW_ROLES)
++  @Get("run/status")
++  getRunStatus() {
++    return this.ingestionService.getRunStatus();
+   }
+ 
+   @Roles(...VIEW_ROLES)
+diff --git a/apps/api/src/ingestion/ingestion.service.ts b/apps/api/src/ingestion/ingestion.service.ts
+index b223078..05676fd 100644
+--- a/apps/api/src/ingestion/ingestion.service.ts
++++ b/apps/api/src/ingestion/ingestion.service.ts
+@@ -26,9 +26,34 @@ export type SourceRunSummary = {
+   failed: number;
+ };
+ 
++export type IngestionRunStatus = {
++  running: boolean;
++  startedAt: Date | null;
++  finishedAt: Date | null;
++  totalSources: number;
++  completedSources: number;
++  currentSourceName: string | null;
++  currentArticleIndex: number;
++  currentArticleCount: number;
++  summaries: SourceRunSummary[];
++  error: string | null;
++};
++
+ @Injectable()
+ export class IngestionService {
+   private readonly logger = new Logger(IngestionService.name);
++  private runStatus: IngestionRunStatus = {
++    running: false,
++    startedAt: null,
++    finishedAt: null,
++    totalSources: 0,
++    completedSources: 0,
++    currentSourceName: null,
++    currentArticleIndex: 0,
++    currentArticleCount: 0,
++    summaries: [],
++    error: null
++  };
+ 
+   constructor(
+     @InjectRepository(NewsSourceEntity)
+@@ -45,15 +70,47 @@ export class IngestionService {
+     private readonly cmsService: CmsService
+   ) {}
+ 
++  isRunning(): boolean {
++    return this.runStatus.running;
++  }
++
++  getRunStatus(): IngestionRunStatus {
++    return { ...this.runStatus, summaries: [...this.runStatus.summaries] };
++  }
++
+   async runAllSources(): Promise<SourceRunSummary[]> {
+     const sources = await this.newsSourceRepository.find({ where: { active: true } });
+-    const summaries: SourceRunSummary[] = [];
+ 
+-    for (const source of sources) {
+-      summaries.push(await this.runSource(source));
+-    }
++    this.runStatus = {
++      running: true,
++      startedAt: new Date(),
++      finishedAt: null,
++      totalSources: sources.length,
++      completedSources: 0,
++      currentSourceName: null,
++      currentArticleIndex: 0,
++      currentArticleCount: 0,
++      summaries: [],
++      error: null
++    };
+ 
+-    return summaries;
++    try {
++      for (const source of sources) {
++        this.runStatus.currentSourceName = source.name;
++        const summary = await this.runSource(source);
++        this.runStatus.summaries.push(summary);
++        this.runStatus.completedSources += 1;
++      }
++
++      return this.runStatus.summaries;
++    } catch (error) {
++      this.runStatus.error = (error as Error).message;
++      throw error;
++    } finally {
++      this.runStatus.running = false;
++      this.runStatus.currentSourceName = null;
++      this.runStatus.finishedAt = new Date();
++    }
+   }
+ 
+   async runSourceById(sourceId: string): Promise<SourceRunSummary> {
+@@ -63,7 +120,32 @@ export class IngestionService {
+       throw new NotFoundException(`News source ${sourceId} not found`);
+     }
+ 
+-    return this.runSource(source);
++    this.runStatus = {
++      running: true,
++      startedAt: new Date(),
++      finishedAt: null,
++      totalSources: 1,
++      completedSources: 0,
++      currentSourceName: source.name,
++      currentArticleIndex: 0,
++      currentArticleCount: 0,
++      summaries: [],
++      error: null
++    };
++
++    try {
++      const summary = await this.runSource(source);
++      this.runStatus.summaries.push(summary);
++      this.runStatus.completedSources = 1;
++      return summary;
++    } catch (error) {
++      this.runStatus.error = (error as Error).message;
++      throw error;
++    } finally {
++      this.runStatus.running = false;
++      this.runStatus.currentSourceName = null;
++      this.runStatus.finishedAt = new Date();
++    }
+   }
+ 
+   private async runSource(source: NewsSourceEntity): Promise<SourceRunSummary> {
+@@ -81,8 +163,12 @@ export class IngestionService {
+     const adapter = this.sourceAdapterRegistry.resolve(source.type);
+     const rawArticles = await adapter.fetchLatest(source);
+     summary.fetched = rawArticles.length;
++    this.runStatus.currentArticleCount = rawArticles.length;
++    this.runStatus.currentArticleIndex = 0;
+ 
+     for (const rawArticle of rawArticles) {
++      this.runStatus.currentArticleIndex += 1;
++
+       const exists = await this.ingestedArticleRepository.findOne({
+         where: { sourceUrl: rawArticle.sourceUrl }
+       });
+@@ -146,7 +232,8 @@ export class IngestionService {
+         translatedSummary,
+         translationStatus: needsTranslation ? TranslationStatus.TRANSLATED : TranslationStatus.NOT_NEEDED,
+         embedding,
+-        fetchedAt: rawArticle.publishedAt ?? new Date()
++        fetchedAt: new Date(),
++        sourcePublishedAt: rawArticle.publishedAt
+       })
+     );
+ 
+@@ -197,6 +284,7 @@ export class IngestionService {
+     const article = await this.articleRepository.findOneOrFail({ where: { id: created.id } });
+     article.originSourceId = source.id;
+     article.originSourceUrl = ingestedArticle.sourceUrl;
++    article.sourcePublishedAt = ingestedArticle.sourcePublishedAt;
+     return this.articleRepository.save(article);
+   }
+ 
+diff --git a/apps/api/src/ingestion/sources/html-source.adapter.ts b/apps/api/src/ingestion/sources/html-source.adapter.ts
+index 3365855..bf1e962 100644
+--- a/apps/api/src/ingestion/sources/html-source.adapter.ts
++++ b/apps/api/src/ingestion/sources/html-source.adapter.ts
+@@ -58,7 +58,7 @@ export class HtmlSourceAdapter implements NewsSourceAdapter {
+             sourceUrl: absoluteUrl,
+             title,
+             excerpt: excerpt || null,
+-            publishedAt: null
++            publishedAt: this.extractPublishedAt(node, selectors.dateSelector)
+           });
+         });
+ 
+@@ -68,4 +68,25 @@ export class HtmlSourceAdapter implements NewsSourceAdapter {
+       return [];
+     }
+   }
++
++  private extractPublishedAt(node: cheerio.Cheerio<any>, dateSelector?: string): Date | null {
++    if (!dateSelector) {
++      return null;
++    }
++
++    const dateNode = node.find(dateSelector).first();
++    if (dateNode.length === 0) {
++      return null;
++    }
++
++    const rawValue =
++      dateNode.attr("datetime") ?? dateNode.attr("content") ?? dateNode.text().trim();
++
++    if (!rawValue) {
++      return null;
++    }
++
++    const parsed = new Date(rawValue);
++    return Number.isNaN(parsed.getTime()) ? null : parsed;
++  }
+ }
+diff --git a/apps/api/src/ingestion/translation/nllb-translation.service.ts b/apps/api/src/ingestion/translation/nllb-translation.service.ts
+index 9f9ec66..712327e 100644
+--- a/apps/api/src/ingestion/translation/nllb-translation.service.ts
++++ b/apps/api/src/ingestion/translation/nllb-translation.service.ts
+@@ -1,4 +1,4 @@
+-import { Injectable, Logger } from "@nestjs/common";
++import { Injectable, Logger, OnModuleInit } from "@nestjs/common";
+ import type { TranslationPipeline } from "@huggingface/transformers";
+ import { Translator } from "./translator.interface";
+ import { resolveNllbCode } from "./nllb-language-codes";
+@@ -7,10 +7,17 @@ const MODEL_ID = "Xenova/nllb-200-distilled-600M";
+ const MAX_INPUT_CHARS = 2000;
+ 
+ @Injectable()
+-export class NllbTranslationService implements Translator {
++export class NllbTranslationService implements Translator, OnModuleInit {
+   private readonly logger = new Logger(NllbTranslationService.name);
+   private pipelinePromise: Promise<TranslationPipeline> | null = null;
+ 
++  onModuleInit() {
++    this.logger.log(`Warming up ${MODEL_ID}...`);
++    void this.getPipeline()
++      .then(() => this.logger.log(`${MODEL_ID} is ready.`))
++      .catch((error) => this.logger.warn(`Failed to warm up ${MODEL_ID}: ${(error as Error).message}`));
++  }
++
+   private async getPipeline(): Promise<TranslationPipeline> {
+     if (!this.pipelinePromise) {
+       this.pipelinePromise = import("@huggingface/transformers").then(
+diff --git a/apps/api/src/reader/reader.service.ts b/apps/api/src/reader/reader.service.ts
+index 632a2db..ccc7b18 100644
+--- a/apps/api/src/reader/reader.service.ts
++++ b/apps/api/src/reader/reader.service.ts
+@@ -43,8 +43,6 @@ export class ReaderService {
+         factCheckReport: true
+       },
+       order: {
+-        featured: "DESC",
+-        pinned: "DESC",
+         publishedAt: "DESC",
+         updatedAt: "DESC"
+       },
+@@ -266,6 +264,7 @@ export class ReaderService {
+       featured: article.featured,
+       pinned: article.pinned,
+       publishedAt: article.publishedAt,
++      sourcePublishedAt: article.sourcePublishedAt,
+       origin: article.originSource
+         ? {
+             sourceName: article.originSource.name,
+diff --git a/apps/web/src/app/editorial/articles/[id]/page.tsx b/apps/web/src/app/editorial/articles/[id]/page.tsx
+index 64e9c0c..24e8964 100644
+--- a/apps/web/src/app/editorial/articles/[id]/page.tsx
++++ b/apps/web/src/app/editorial/articles/[id]/page.tsx
+@@ -275,7 +275,8 @@ export default async function EditorialArticleDetailPage({
+                   ? {
+                       sourceName: article.originSource.name,
+                       sourceUrl: article.originSourceUrl,
+-                      language: article.originSource.language
++                      language: article.originSource.language,
++                      publishedAt: article.sourcePublishedAt
+                     }
+                   : null
+               }
+@@ -298,6 +299,11 @@ export default async function EditorialArticleDetailPage({
+               <div className="rounded-[1rem] border border-white/8 bg-black/16 p-4">
+                 Published: {formatDate(article.publishedAt)}
+               </div>
++              {article.sourcePublishedAt ? (
++                <div className="rounded-[1rem] border border-white/8 bg-black/16 p-4">
++                  Originally posted by source: {formatDate(article.sourcePublishedAt)}
++                </div>
++              ) : null}
+             </div>
+ 
+             <form action={workflowAction} className="mt-5 space-y-3">
+diff --git a/apps/web/src/app/editorial/articles/page.tsx b/apps/web/src/app/editorial/articles/page.tsx
+index c8af804..78999a5 100644
+--- a/apps/web/src/app/editorial/articles/page.tsx
++++ b/apps/web/src/app/editorial/articles/page.tsx
+@@ -10,6 +10,17 @@ function formatUpdatedAt(value: string) {
+   }).format(new Date(value));
+ }
+ 
++function formatPublishedAt(value: string | null) {
++  if (!value) {
++    return "Not published";
++  }
++
++  return new Intl.DateTimeFormat("en-US", {
++    dateStyle: "medium",
++    timeStyle: "short"
++  }).format(new Date(value));
++}
++
+ export default async function EditorialArticlesPage({
+   searchParams
+ }: {
+@@ -30,6 +41,7 @@ export default async function EditorialArticlesPage({
+           access: article.access,
+           author: article.authorName,
+           updatedAt: formatUpdatedAt(article.updatedAt),
++          published: formatPublishedAt(article.publishedAt),
+           tags: article.tags.map((tag) => tag.name),
+           category: article.categories[0]?.name ?? "Unassigned",
+           featured: article.featured || article.pinned
+@@ -103,6 +115,7 @@ export default async function EditorialArticlesPage({
+                 <th className="pb-3 font-medium">Author</th>
+                 <th className="pb-3 font-medium">Category</th>
+                 <th className="pb-3 font-medium">Tags</th>
++                <th className="pb-3 font-medium">Published</th>
+                 <th className="pb-3 font-medium">Updated</th>
+               </tr>
+             </thead>
+@@ -131,6 +144,7 @@ export default async function EditorialArticlesPage({
+                   <td className="px-4 py-4 text-[var(--color-mist)]">{article.author}</td>
+                   <td className="px-4 py-4 text-[var(--color-mist)]">{article.category}</td>
+                   <td className="px-4 py-4 text-[var(--color-mist)]">{article.tags.join(", ")}</td>
++                  <td className="px-4 py-4 text-[var(--color-mist)]">{article.published}</td>
+                   <td className="rounded-r-3xl px-4 py-4 text-[var(--color-mist)]">{article.updatedAt}</td>
+                 </tr>
+               ))}
+diff --git a/apps/web/src/app/editorial/review-queue/page.tsx b/apps/web/src/app/editorial/review-queue/page.tsx
+index 42d21ea..78ba3ba 100644
+--- a/apps/web/src/app/editorial/review-queue/page.tsx
++++ b/apps/web/src/app/editorial/review-queue/page.tsx
+@@ -105,7 +105,8 @@ export default async function EditorialReviewQueuePage({
+                     ? {
+                         sourceName: item.originSource.name,
+                         sourceUrl: item.originSourceUrl,
+-                        language: item.originSource.language
++                        language: item.originSource.language,
++                        publishedAt: item.sourcePublishedAt
+                       }
+                     : null
+                 }
+diff --git a/apps/web/src/app/editorial/sources/actions.ts b/apps/web/src/app/editorial/sources/actions.ts
+index 74b47b3..96dcd17 100644
+--- a/apps/web/src/app/editorial/sources/actions.ts
++++ b/apps/web/src/app/editorial/sources/actions.ts
+@@ -84,32 +84,42 @@ export async function deleteNewsSource(id: string) {
+ }
+ 
+ export async function runAllSources() {
++  let response: Response;
+   try {
+-    const response = await authorizedFetch("/run", { method: "POST" });
+-
+-    if (!response.ok) {
+-      redirect("/editorial/sources?error=run");
+-    }
++    response = await authorizedFetch("/run", { method: "POST" });
+   } catch {
+     redirect("/editorial/sources?error=offline");
+   }
+ 
++  if (response.status === 409) {
++    redirect("/editorial/sources?error=running");
++  }
++
++  if (!response.ok) {
++    redirect("/editorial/sources?error=run");
++  }
++
+   revalidatePath("/editorial/sources");
+   revalidatePath("/editorial/review-queue");
+   redirect("/editorial/sources?ran=all");
+ }
+ 
+ export async function runSingleSource(id: string) {
++  let response: Response;
+   try {
+-    const response = await authorizedFetch(`/sources/${id}/run`, { method: "POST" });
+-
+-    if (!response.ok) {
+-      redirect("/editorial/sources?error=run");
+-    }
++    response = await authorizedFetch(`/sources/${id}/run`, { method: "POST" });
+   } catch {
+     redirect("/editorial/sources?error=offline");
+   }
+ 
++  if (response.status === 409) {
++    redirect("/editorial/sources?error=running");
++  }
++
++  if (!response.ok) {
++    redirect("/editorial/sources?error=run");
++  }
++
+   revalidatePath("/editorial/sources");
+   revalidatePath("/editorial/review-queue");
+   redirect("/editorial/sources?ran=one");
+diff --git a/apps/web/src/app/editorial/sources/page.tsx b/apps/web/src/app/editorial/sources/page.tsx
+index 0d535e5..2c6c381 100644
+--- a/apps/web/src/app/editorial/sources/page.tsx
++++ b/apps/web/src/app/editorial/sources/page.tsx
+@@ -9,6 +9,7 @@ import {
+   toggleNewsSourceActive,
+   updateAutoPublishThreshold
+ } from "./actions";
++import { ScrapeProgress } from "./scrape-progress";
+ 
+ function getMessage(searchParams?: { created?: string; updated?: string; deleted?: string; ran?: string; error?: string }) {
+   if (!searchParams) {
+@@ -22,6 +23,7 @@ function getMessage(searchParams?: { created?: string; updated?: string; deleted
+   if (searchParams.updated === "settings") return { text: "Auto-publish threshold updated.", isError: false };
+   if (searchParams.updated) return { text: "News source updated.", isError: false };
+   if (searchParams.error === "offline") return { text: "The API is offline right now. Start the backend and retry.", isError: true };
++  if (searchParams.error === "running") return { text: "A scrape is already running — wait for it to finish.", isError: true };
+   if (searchParams.error) return { text: "That action could not be completed.", isError: true };
+   return null;
+ }
+@@ -75,6 +77,8 @@ export default async function EditorialSourcesPage({
+         </div>
+       ) : null}
+ 
++      <ScrapeProgress />
++
+       {sourcesResult.isFallback ? (
+         <div className="mb-6 rounded-3xl border border-[var(--color-gold)]/25 bg-[rgba(228,182,77,0.08)] px-5 py-4 text-sm text-[var(--color-mist)]">
+           Sources are unavailable because the ingestion API is not reachable right now.
+diff --git a/apps/web/src/app/stories/[slug]/page.tsx b/apps/web/src/app/stories/[slug]/page.tsx
+index 2b191cb..4f2737a 100644
+--- a/apps/web/src/app/stories/[slug]/page.tsx
++++ b/apps/web/src/app/stories/[slug]/page.tsx
+@@ -6,6 +6,17 @@ import { getReaderArticle } from "@/lib/reader/reader-api";
+ import { PublicSiteShell } from "@/components/reader/public-site-shell";
+ import { StoryCard } from "@/components/reader/story-card";
+ 
++function formatPublishedAt(value: string | null) {
++  if (!value) {
++    return null;
++  }
++
++  return new Intl.DateTimeFormat("en-US", {
++    dateStyle: "long",
++    timeStyle: "short"
++  }).format(new Date(value));
++}
++
+ export default async function StoryPage({
+   params
+ }: {
+@@ -46,6 +57,11 @@ export default async function StoryPage({
+               <span className="rounded-full border border-[var(--color-line)] bg-white/70 px-4 py-2">
+                 {access.paywallMessage}
+               </span>
++              {formatPublishedAt(article.publishedAt) ? (
++                <span className="rounded-full border border-[var(--color-line)] bg-white/70 px-4 py-2">
++                  Published {formatPublishedAt(article.publishedAt)}
++                </span>
++              ) : null}
+             </div>
+           </div>
+ 
+@@ -81,7 +97,12 @@ export default async function StoryPage({
+                 </div>
+               )}
+ 
+-              <CredibilityCard factCheck={article.factCheck} origin={article.origin} />
++              <CredibilityCard
++                factCheck={article.factCheck}
++                origin={
++                  article.origin ? { ...article.origin, publishedAt: article.sourcePublishedAt } : null
++                }
++              />
+ 
+               {data.recommendations.length > 0 ? (
+                 <section>
+@@ -102,6 +123,8 @@ export default async function StoryPage({
+                         headline={item.headline}
+                         summary={item.summary}
+                         heroImageUrl={item.heroImageUrl}
++                        publishedAt={item.publishedAt}
++                        factCheck={item.factCheck}
+                       />
+                     ))}
+                   </div>
+diff --git a/apps/web/src/app/stories/page.tsx b/apps/web/src/app/stories/page.tsx
+index 086d29d..1714553 100644
+--- a/apps/web/src/app/stories/page.tsx
++++ b/apps/web/src/app/stories/page.tsx
+@@ -1,15 +1,25 @@
+-﻿import { getReaderHome } from "@/lib/reader/reader-api";
++﻿import { getReaderFeed, getReaderHome } from "@/lib/reader/reader-api";
+ 
+ import { PublicSiteShell } from "@/components/reader/public-site-shell";
+ import { StoryCard } from "@/components/reader/story-card";
+ 
+ export default async function StoriesPage() {
+-  const { data: home, isFallback } = await getReaderHome();
++  const [{ data: home, isFallback }, { data: latestStories }] = await Promise.all([
++    getReaderHome(),
++    getReaderFeed()
++  ]);
+   const sections = [
++    {
++      title: "Latest news",
++      description: "The newest stories published, most recent first.",
++      items: latestStories.slice(0, 6),
++      eyebrow: "Just in"
++    },
+     {
+       title: "Top stories",
+       description: "Editorially strong stories and pinned coverage.",
+-      items: home.topStories
++      items: home.topStories,
++      eyebrow: "Top pick"
+     },
+     {
+       title:
+@@ -20,12 +30,14 @@ export default async function StoriesPage() {
+         home.personalizationMode === "affinity_personalized"
+           ? "Based on your recent reading patterns across categories and tags."
+           : "Fallback picks while we learn more about your reading interests.",
+-      items: home.recommendedStories
++      items: home.recommendedStories,
++      eyebrow: "Recommended"
+     },
+     {
+       title: "Trending now",
+       description: "Stories getting the most reader attention this month.",
+-      items: home.trendingStories
++      items: home.trendingStories,
++      eyebrow: "Trending"
+     }
+   ];
+ 
+@@ -70,7 +82,7 @@ export default async function StoriesPage() {
+         </header>
+ 
+         <div className="mt-10 space-y-12">
+-          {sections.map((section, index) => (
++          {sections.map((section) => (
+             <section key={section.title}>
+               <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+                 <div>
+@@ -91,11 +103,13 @@ export default async function StoriesPage() {
+                     access={article.access}
+                     authorName={article.authorName}
+                     category={article.categories[0]?.name ?? "General"}
+-                    eyebrow={index === 0 ? "Top pick" : index === 1 ? "Recommended" : "Trending"}
++                    eyebrow={section.eyebrow}
+                     href={`/stories/${article.slug}`}
+                     headline={article.headline}
+                     summary={article.summary}
+                     heroImageUrl={article.heroImageUrl}
++                    publishedAt={article.publishedAt}
++                    factCheck={article.factCheck}
+                   />
+                 ))}
+               </div>
+diff --git a/apps/web/src/components/editorial/credibility-panel.tsx b/apps/web/src/components/editorial/credibility-panel.tsx
+index 95fa258..081fc90 100644
+--- a/apps/web/src/components/editorial/credibility-panel.tsx
++++ b/apps/web/src/components/editorial/credibility-panel.tsx
+@@ -17,8 +17,20 @@ type OriginPanelData = {
+   sourceName: string;
+   sourceUrl: string | null;
+   language: string;
++  publishedAt?: string | null;
+ };
+ 
++function formatOriginDate(value?: string | null) {
++  if (!value) {
++    return null;
++  }
++
++  return new Intl.DateTimeFormat("en-US", {
++    dateStyle: "medium",
++    timeStyle: "short"
++  }).format(new Date(value));
++}
++
+ const verdictCopy: Record<FactCheckPanelData["verdict"], { label: string; tone: string }> = {
+   supported: { label: "Likely Supported", tone: "border-emerald-400/30 bg-emerald-300/10 text-emerald-200" },
+   refuted: { label: "Likely False", tone: "border-red-400/30 bg-red-300/10 text-red-200" },
+@@ -95,6 +107,11 @@ export function CredibilityPanel({
+       {origin ? (
+         <div className={factCheck ? "mt-5 border-t border-white/10 pt-4" : "mt-4"}>
+           <p className="text-xs uppercase tracking-[0.2em] text-[var(--color-mist,#c9c0b3)]">Original source</p>
++          {formatOriginDate(origin.publishedAt) ? (
++            <p className="mt-1 text-sm text-[var(--color-paper,#f4ebdf)]">
++              Originally posted {formatOriginDate(origin.publishedAt)}
++            </p>
++          ) : null}
+           {origin.sourceUrl ? (
+             <a
+               href={origin.sourceUrl}
+diff --git a/apps/web/src/components/reader/credibility-card.tsx b/apps/web/src/components/reader/credibility-card.tsx
+index 2710b23..e3f2400 100644
+--- a/apps/web/src/components/reader/credibility-card.tsx
++++ b/apps/web/src/components/reader/credibility-card.tsx
+@@ -10,8 +10,20 @@ type Origin = {
+   sourceName: string;
+   sourceUrl: string | null;
+   language: string;
++  publishedAt?: string | null;
+ };
+ 
++function formatOriginDate(value?: string | null) {
++  if (!value) {
++    return null;
++  }
++
++  return new Intl.DateTimeFormat("en-US", {
++    dateStyle: "medium",
++    timeStyle: "short"
++  }).format(new Date(value));
++}
++
+ const verdictCopy: Record<FactCheck["verdict"], { label: string; className: string }> = {
+   supported: { label: "Likely Supported", className: "text-[var(--color-success)]" },
+   refuted: { label: "Likely False", className: "text-[var(--color-accent)]" },
+@@ -74,12 +86,18 @@ export function CredibilityCard({ factCheck, origin }: { factCheck: FactCheck |
+         </div>
+       ) : null}
+ 
++      {formatOriginDate(origin?.publishedAt) ? (
++        <p className={`text-sm text-[var(--color-ink-muted)] ${factCheck ? "mt-5" : "mt-3"}`}>
++          Originally posted {formatOriginDate(origin?.publishedAt)}
++        </p>
++      ) : null}
++
+       {origin?.sourceUrl ? (
+         <a
+           href={origin.sourceUrl}
+           target="_blank"
+           rel="noreferrer noopener"
+-          className={`inline-flex rounded-full bg-[var(--color-accent)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--color-accent-strong)] ${factCheck ? "mt-5" : "mt-3"}`}
++          className="mt-3 inline-flex rounded-full bg-[var(--color-accent)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--color-accent-strong)]"
+         >
+           Read the full story at {origin.sourceName} →
+         </a>
+diff --git a/apps/web/src/components/reader/story-card.tsx b/apps/web/src/components/reader/story-card.tsx
+index 68f6df9..6fb2f01 100644
+--- a/apps/web/src/components/reader/story-card.tsx
++++ b/apps/web/src/components/reader/story-card.tsx
+@@ -1,3 +1,8 @@
++type StoryCardFactCheck = {
++  verdict: "supported" | "refuted" | "mixed" | "insufficient";
++  credibilityScore: number;
++};
++
+ type StoryCardProps = {
+   access: string;
+   authorName: string;
+@@ -7,6 +12,26 @@ type StoryCardProps = {
+   headline: string;
+   summary: string;
+   heroImageUrl?: string | null;
++  publishedAt?: string | null;
++  factCheck?: StoryCardFactCheck | null;
++};
++
++function formatPublishedAt(value?: string | null) {
++  if (!value) {
++    return null;
++  }
++
++  return new Intl.DateTimeFormat("en-US", {
++    dateStyle: "medium",
++    timeStyle: "short"
++  }).format(new Date(value));
++}
++
++const verdictCopy: Record<StoryCardFactCheck["verdict"], { label: string; className: string }> = {
++  supported: { label: "Likely Supported", className: "border-[rgba(47,106,81,0.3)] bg-[var(--color-success-soft)] text-[var(--color-success)]" },
++  refuted: { label: "Likely False", className: "border-[rgba(161,76,47,0.3)] bg-[var(--color-warning-soft)] text-[var(--color-accent)]" },
++  mixed: { label: "Mixed Evidence", className: "border-[rgba(161,76,47,0.3)] bg-[var(--color-warning-soft)] text-[var(--color-accent)]" },
++  insufficient: { label: "Unverified", className: "border-[var(--color-line)] bg-white/70 text-[var(--color-ink-soft)]" }
+ };
+ 
+ export function StoryCard({
+@@ -17,11 +42,15 @@ export function StoryCard({
+   href,
+   headline,
+   summary,
+-  heroImageUrl
++  heroImageUrl,
++  publishedAt,
++  factCheck
+ }: StoryCardProps) {
++  const publishedLabel = formatPublishedAt(publishedAt);
++  const verdict = factCheck ? verdictCopy[factCheck.verdict] : null;
+   return (
+     <article className="group overflow-hidden rounded-[2rem] border border-[var(--color-line)] bg-[var(--color-surface)] shadow-[var(--shadow-soft)] transition duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-strong)]">
+-      <a href={href} className="block aspect-[16/9] overflow-hidden bg-[var(--color-line)]">
++      <a href={href} className="relative block aspect-[16/9] overflow-hidden bg-[var(--color-line)]">
+         {heroImageUrl ? (
+           <img
+             src={heroImageUrl}
+@@ -35,6 +64,13 @@ export function StoryCard({
+             </span>
+           </div>
+         )}
++        {verdict ? (
++          <span
++            className={`absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold shadow-[var(--shadow-soft)] ${verdict.className}`}
++          >
++            {factCheck?.credibilityScore}% · {verdict.label}
++          </span>
++        ) : null}
+       </a>
+ 
+       <div className="p-6">
+@@ -58,6 +94,11 @@ export function StoryCard({
+           {headline}
+         </h2>
+         <p className="mt-4 text-sm leading-7 text-[var(--color-ink-muted)]">{summary}</p>
++        {publishedLabel ? (
++          <p className="mt-3 text-xs uppercase tracking-[0.18em] text-[var(--color-ink-soft)]">
++            Published {publishedLabel}
++          </p>
++        ) : null}
+ 
+         <div className="mt-6 flex items-center justify-between gap-4">
+           <a
+diff --git a/apps/web/src/lib/cms-api.ts b/apps/web/src/lib/cms-api.ts
+index 8736411..84bb75f 100644
+--- a/apps/web/src/lib/cms-api.ts
++++ b/apps/web/src/lib/cms-api.ts
+@@ -69,6 +69,7 @@ export type CmsArticle = {
+   featured: boolean;
+   pinned: boolean;
+   publishedAt: string | null;
++  sourcePublishedAt: string | null;
+   scheduledFor: string | null;
+   version: number;
+   seoTitle: string | null;
+diff --git a/apps/web/src/lib/editorial-demo-data.ts b/apps/web/src/lib/editorial-demo-data.ts
+index 542d18a..cec6238 100644
+--- a/apps/web/src/lib/editorial-demo-data.ts
++++ b/apps/web/src/lib/editorial-demo-data.ts
+@@ -39,6 +39,7 @@ export const editorialArticles = [
+     access: "metered" as EditorialAccess,
+     author: "Meron Bekele",
+     updatedAt: "August 3, 2026",
++    published: "Not published",
+     tags: ["Economy", "Policy", "Trade"],
+     category: "Business",
+     featured: true
+@@ -50,6 +51,7 @@ export const editorialArticles = [
+     access: "subscriber_only" as EditorialAccess,
+     author: "Samuel Tadesse",
+     updatedAt: "August 2, 2026",
++    published: "Not published",
+     tags: ["Media", "Analysis"],
+     category: "Opinion",
+     featured: false
+@@ -61,6 +63,7 @@ export const editorialArticles = [
+     access: "metered" as EditorialAccess,
+     author: "Liya Zerihun",
+     updatedAt: "August 1, 2026",
++    published: "Scheduled — not yet live",
+     tags: ["Startups", "Economy", "Tech"],
+     category: "Technology",
+     featured: true
+@@ -72,6 +75,7 @@ export const editorialArticles = [
+     access: "free" as EditorialAccess,
+     author: "Rahel Gebru",
+     updatedAt: "July 31, 2026",
++    published: "July 31, 2026, 9:15 AM",
+     tags: ["Culture", "Language"],
+     category: "Culture",
+     featured: false
+diff --git a/apps/web/src/lib/ingestion-api.ts b/apps/web/src/lib/ingestion-api.ts
+index 55a76c8..6153985 100644
+--- a/apps/web/src/lib/ingestion-api.ts
++++ b/apps/web/src/lib/ingestion-api.ts
+@@ -50,6 +50,7 @@ export type ReviewQueueItem = {
+   summary: string;
+   authorName: string;
+   createdAt: string;
++  sourcePublishedAt: string | null;
+   originSource: { id: string; name: string; language: string } | null;
+   originSourceUrl: string | null;
+   factCheckReport: FactCheckReport | null;
+diff --git a/apps/web/src/lib/reader/reader-api.ts b/apps/web/src/lib/reader/reader-api.ts
+index 45e0bea..7c990e0 100644
+--- a/apps/web/src/lib/reader/reader-api.ts
++++ b/apps/web/src/lib/reader/reader-api.ts
+@@ -21,6 +21,7 @@ export type ReaderFeedArticle = {
+   featured: boolean;
+   pinned: boolean;
+   publishedAt: string | null;
++  sourcePublishedAt: string | null;
+   origin: { sourceName: string; sourceUrl: string | null; language: string } | null;
+   factCheck: {
+     verdict: "supported" | "refuted" | "mixed" | "insufficient";
+@@ -125,6 +126,7 @@ export async function getReaderArticle(slug: string) {
+       featured: false,
+       pinned: false,
+       publishedAt: null,
++      sourcePublishedAt: null,
+       origin: null,
+       factCheck: null,
+       categories: [],

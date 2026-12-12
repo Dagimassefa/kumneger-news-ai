@@ -1,0 +1,897 @@
+<title>Model Selection Brief</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+  :root {
+    --paper: #f1f0ea;
+    --paper-raised: #fbfaf6;
+    --ink: #1b2420;
+    --ink-soft: #545e56;
+    --ink-faint: #8a9089;
+    --line: #d9d7cb;
+    --line-strong: #b9b7a9;
+    --accent: #2b6e64;
+    --accent-strong: #1b4740;
+    --accent-wash: #e2ebe8;
+    --flag: #9a6a26;
+    --flag-wash: #f1e8d5;
+    --danger: #a3402f;
+    --danger-wash: #f3e3dd;
+    --shadow: 0 1px 2px rgba(27, 36, 32, 0.06);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #14181a;
+      --paper-raised: #1b2023;
+      --ink: #e9e7de;
+      --ink-soft: #a7ada4;
+      --ink-faint: #6d746c;
+      --line: #2b3134;
+      --line-strong: #3c4245;
+      --accent: #6cbcac;
+      --accent-strong: #8fd0c2;
+      --accent-wash: #1c2b28;
+      --flag: #d9ab5f;
+      --flag-wash: #2c2617;
+      --danger: #d9887a;
+      --danger-wash: #2c1c18;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --paper: #14181a;
+    --paper-raised: #1b2023;
+    --ink: #e9e7de;
+    --ink-soft: #a7ada4;
+    --ink-faint: #6d746c;
+    --line: #2b3134;
+    --line-strong: #3c4245;
+    --accent: #6cbcac;
+    --accent-strong: #8fd0c2;
+    --accent-wash: #1c2b28;
+    --flag: #d9ab5f;
+    --flag-wash: #2c2617;
+    --danger: #d9887a;
+    --danger-wash: #2c1c18;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Public Sans', system-ui, sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection { background: var(--accent-wash); color: var(--accent-strong); }
+
+  .page {
+    max-width: 940px;
+    margin: 0 auto;
+    padding: 56px 28px 96px;
+  }
+
+  a { color: var(--accent-strong); }
+  a:focus-visible, button:focus-visible, summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  code, .mono {
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- Header ---------- */
+
+  header.brief {
+    border-bottom: 1px solid var(--line-strong);
+    padding-bottom: 28px;
+    margin-bottom: 40px;
+  }
+
+  .eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent-strong);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .eyebrow::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex: none;
+  }
+
+  h1 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-optical-sizing: auto;
+    font-weight: 600;
+    font-size: clamp(1.9rem, 4vw, 2.5rem);
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+    margin: 0 0 10px;
+  }
+
+  .subhead {
+    color: var(--ink-soft);
+    font-size: 1.02rem;
+    max-width: 64ch;
+    margin: 0 0 20px;
+  }
+
+  .meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 26px;
+    font-size: 0.82rem;
+    color: var(--ink-faint);
+  }
+
+  .meta-row dt { font-family: 'IBM Plex Mono', monospace; font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; }
+  .meta-row div { display: flex; gap: 6px; }
+  .meta-row dd { margin: 0; color: var(--ink-soft); }
+
+  /* ---------- Sections ---------- */
+
+  section { margin-bottom: 52px; }
+
+  .section-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .section-label .num { color: var(--accent-strong); }
+  .section-label::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+  }
+
+  h2 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 600;
+    font-size: 1.5rem;
+    letter-spacing: -0.005em;
+    text-wrap: balance;
+    margin: 0 0 14px;
+  }
+
+  h3.inline {
+    font-family: 'Public Sans', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    margin: 22px 0 8px;
+  }
+
+  section > p { max-width: 68ch; }
+  p { margin: 0 0 14px; }
+
+  /* ---------- TL;DR callout ---------- */
+
+  .tldr {
+    background: var(--paper-raised);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--accent);
+    border-radius: 3px;
+    padding: 20px 24px;
+    box-shadow: var(--shadow);
+  }
+
+  .tldr .label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent-strong);
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .tldr p { margin: 0; max-width: 70ch; }
+  .tldr p + p { margin-top: 10px; }
+
+  /* ---------- Platform primer ---------- */
+
+  .platform-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  @media (max-width: 640px) {
+    .platform-grid { grid-template-columns: 1fr; }
+  }
+
+  .platform-panel {
+    background: var(--paper-raised);
+    padding: 20px 22px;
+  }
+
+  .platform-panel h3 {
+    font-family: 'Public Sans', sans-serif;
+    font-weight: 700;
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--accent-strong);
+    margin: 0 0 10px;
+  }
+
+  .module-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .module-list li {
+    display: flex;
+    gap: 10px;
+    font-size: 0.88rem;
+    color: var(--ink-soft);
+    align-items: baseline;
+  }
+
+  .module-list .m-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 1px 6px;
+    white-space: nowrap;
+    flex: none;
+  }
+
+  .module-list li.highlight .m-tag {
+    color: var(--accent-strong);
+    border-color: var(--accent);
+    background: var(--accent-wash);
+  }
+
+  .module-list li.highlight { color: var(--ink); }
+
+  /* ---------- Criteria grid ---------- */
+
+  .criteria {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .criterion {
+    background: var(--paper-raised);
+    padding: 18px 20px;
+  }
+
+  .criterion .k {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent-strong);
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  .criterion .v { font-size: 0.92rem; color: var(--ink-soft); }
+
+  /* ---------- Model spec table & generic tables ---------- */
+
+  .table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 4px; }
+
+  table.specs {
+    width: 100%;
+    min-width: 720px;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    background: var(--paper-raised);
+  }
+
+  table.specs.narrow { min-width: 560px; }
+
+  table.specs caption { display: none; }
+
+  table.specs th, table.specs td {
+    text-align: left;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+
+  table.specs thead th {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    font-weight: 500;
+    background: var(--paper);
+  }
+
+  table.specs tbody tr:last-child td { border-bottom: none; }
+
+  table.specs .model-name {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--ink);
+  }
+
+  table.specs .model-id {
+    display: block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.76rem;
+    color: var(--accent-strong);
+    margin-top: 3px;
+  }
+
+  table.specs .size-pill {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.76rem;
+    color: var(--ink-soft);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 2px 10px;
+    white-space: nowrap;
+  }
+
+  table.specs .why { color: var(--ink-soft); max-width: 34ch; }
+  table.specs td code { font-size: 0.82rem; }
+
+  /* ---------- Pipeline flow ---------- */
+
+  .pipeline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 0;
+    counter-reset: stage;
+  }
+
+  .stage {
+    counter-increment: stage;
+    background: var(--paper-raised);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 16px 18px;
+    flex: 1 1 150px;
+    min-width: 150px;
+    position: relative;
+  }
+
+  .stage::before {
+    content: counter(stage, decimal-leading-zero);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--accent-strong);
+    letter-spacing: 0.06em;
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  .stage h3 {
+    font-family: 'Public Sans', sans-serif;
+    font-weight: 700;
+    font-size: 0.94rem;
+    margin: 0 0 4px;
+  }
+
+  .stage .model-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--ink-faint);
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  .stage p { font-size: 0.84rem; color: var(--ink-soft); margin: 0; }
+
+  .connector {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    color: var(--ink-faint);
+    font-size: 1.1rem;
+  }
+
+  @media (max-width: 720px) {
+    .pipeline { flex-direction: column; }
+    .connector { width: auto; height: 20px; transform: rotate(90deg); }
+  }
+
+  /* ---------- Scoring formula ---------- */
+
+  .formula-block {
+    background: var(--paper-raised);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 20px 22px;
+    margin-bottom: 20px;
+  }
+
+  .formula-block .formula {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.86rem;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 12px 16px;
+    overflow-x: auto;
+    white-space: pre;
+    margin-bottom: 14px;
+  }
+
+  .formula-block p { font-size: 0.88rem; color: var(--ink-soft); margin: 0; }
+
+  .constants {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .constant {
+    background: var(--paper-raised);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 12px 14px;
+  }
+
+  .constant .name {
+    display: block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--ink-faint);
+    margin-bottom: 4px;
+  }
+
+  .constant .val {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 1.05rem;
+    color: var(--accent-strong);
+  }
+
+  .verdicts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .verdict-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.84rem;
+    color: var(--ink-soft);
+    background: var(--paper-raised);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 6px 14px 6px 10px;
+  }
+
+  .verdict-pill .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  .verdict-pill strong { color: var(--ink); font-weight: 700; }
+  .dot.supported { background: var(--accent); }
+  .dot.refuted { background: var(--danger); }
+  .dot.mixed { background: var(--flag); }
+  .dot.insufficient { background: var(--ink-faint); }
+
+  /* ---------- Reader preview mock ---------- */
+
+  .reader-mock {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .mock-card {
+    background: var(--paper-raised);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 20px 22px;
+    max-width: 440px;
+  }
+
+  .mock-card .mock-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.66rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent-strong);
+    display: block;
+    margin-bottom: 10px;
+  }
+
+  .mock-card .mock-score {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 1.7rem;
+    margin-bottom: 4px;
+  }
+
+  .mock-card .mock-score .mock-verdict {
+    font-family: 'Public Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--accent-strong);
+  }
+
+  .mock-card .mock-copy {
+    font-size: 0.84rem;
+    color: var(--ink-soft);
+    margin-bottom: 14px;
+  }
+
+  .mock-evidence {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 0.8rem;
+  }
+
+  .mock-evidence .row1 {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+
+  .mock-evidence .row1 strong { font-size: 0.82rem; }
+  .mock-evidence .stance-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.66rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  .mock-evidence .snippet { color: var(--ink-soft); }
+
+  /* ---------- Caveats ---------- */
+
+  .caveat-list { display: flex; flex-direction: column; gap: 12px; }
+
+  .caveat {
+    display: flex;
+    gap: 14px;
+    background: var(--paper-raised);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--flag);
+    border-radius: 3px;
+    padding: 16px 20px;
+  }
+
+  .caveat .tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--flag);
+    background: var(--flag-wash);
+    border-radius: 3px;
+    padding: 3px 8px;
+    height: fit-content;
+    white-space: nowrap;
+  }
+
+  .caveat p { margin: 0; font-size: 0.92rem; color: var(--ink-soft); }
+  .caveat strong { color: var(--ink); }
+
+  /* ---------- Footer ---------- */
+
+  footer {
+    border-top: 1px solid var(--line);
+    padding-top: 20px;
+    margin-top: 60px;
+    font-size: 0.8rem;
+    color: var(--ink-faint);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    section, header.brief { animation: rise 0.4s ease-out backwards; }
+    header.brief { animation-delay: 0s; }
+    section:nth-of-type(1) { animation-delay: 0.05s; }
+    section:nth-of-type(2) { animation-delay: 0.08s; }
+    section:nth-of-type(3) { animation-delay: 0.11s; }
+    section:nth-of-type(4) { animation-delay: 0.14s; }
+    section:nth-of-type(5) { animation-delay: 0.17s; }
+    section:nth-of-type(6) { animation-delay: 0.2s; }
+    section:nth-of-type(7) { animation-delay: 0.23s; }
+  }
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+
+<div class="page">
+
+  <header class="brief">
+    <div class="eyebrow">Internal brief · fact-check pipeline</div>
+    <h1>Model selection, and why each pick earned its place</h1>
+    <p class="subhead">A reference for the meeting with the AI engineer: what Kumneger Media is, what runs where in its fact-check pipeline, the constraints that shaped every model choice, and the open items still worth a conversation.</p>
+    <dl class="meta-row">
+      <div><dt>Scope</dt><dd>apps/api/src/ingestion</dd></div>
+      <div><dt>Runtime</dt><dd>transformers.js, in-process</dd></div>
+      <div><dt>Prepared</dt><dd>2026-08-31</dd></div>
+    </dl>
+  </header>
+
+  <section>
+    <div class="tldr">
+      <span class="label">In one paragraph</span>
+      <p>Kumneger Media is a subscription news reader for an Ethiopian audience. It aggregates stories from outside sources rather than employing reporters directly, which only holds up legally and editorially if every aggregated claim is checked before it reaches a subscriber. That check runs on three open-source Hugging Face models, loaded locally through <code>@huggingface/transformers</code> inside the same NestJS process that also handles auth, billing, and the CMS — no paid LLM API, no separate Python service, no vector database.</p>
+      <p>The tradeoff for zero per-call inference cost is heavier local infrastructure: three models to load and warm, and a retrieval step written by hand instead of bought from a vendor.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-label"><span class="num">01</span> Platform context</div>
+    <h2>What Kumneger Media actually is</h2>
+    <p>The AI engineer joining this meeting has no prior context on the product, so start here: Kumneger Media is a monorepo with two apps sharing one MySQL database — a reader-facing Next.js frontend and a NestJS API that backs both the public reader and an internal editorial CMS. The fact-check pipeline is one module inside that API, sitting alongside the modules that make the business actually run.</p>
+    <div class="platform-grid">
+      <div class="platform-panel">
+        <h3>apps/api — NestJS</h3>
+        <ul class="module-list">
+          <li><span class="m-tag">auth</span> Editorial login, JWT-based sessions, bootstrap-admin flow.</li>
+          <li><span class="m-tag">cms</span> Articles, categories, tags, draft/publish status, versioned edits.</li>
+          <li><span class="m-tag">reader</span> Public feed + article endpoints, free-article metering by reader key.</li>
+          <li><span class="m-tag">billing</span> Subscriptions via Chapa (Ethiopia's local payment gateway) — checkout, webhook, transactions.</li>
+          <li class="highlight"><span class="m-tag">ingestion</span> Scrapes sources, translates, fact-checks, and either auto-publishes or queues for editorial review. This brief.</li>
+        </ul>
+      </div>
+      <div class="platform-panel">
+        <h3>apps/web — Next.js</h3>
+        <ul class="module-list">
+          <li><span class="m-tag">/stories</span> Public reader feed and article pages.</li>
+          <li><span class="m-tag">/subscribe</span> Paywall and Chapa checkout return flow.</li>
+          <li><span class="m-tag">/editorial/*</span> Internal CMS shell — login, source management, review queue.</li>
+          <li class="highlight"><span class="m-tag">credibility-card</span> Reader-facing component rendering each article's fact-check score and evidence. Covered in §06.</li>
+        </ul>
+      </div>
+    </div>
+    <h3 class="inline">Why fact-checking exists at all</h3>
+    <p>Most requested sources — Washington Post, europapress.es, and similar — hold copyright on their own reporting. Kumneger Media's model is an <strong>aggregator</strong>: headline, short translated summary, a credibility report, and a link back to the original — never a full republish. Automating that model safely required an automatic, per-article check that a claim is actually corroborated before it goes out under Kumneger Media's byline, which is the entire reason this pipeline exists.</p>
+  </section>
+
+  <section>
+    <div class="section-label"><span class="num">02</span> Selection criteria</div>
+    <h2>What every model candidate had to clear</h2>
+    <p>Four constraints ruled out most off-the-shelf options before accuracy numbers were even compared.</p>
+    <div class="criteria">
+      <div class="criterion">
+        <span class="k">Cost</span>
+        <span class="v">Zero marginal cost per article, by explicit product decision. This pipeline scores every ingested article, at volume, on an unattended daily schedule — a paid per-call API bill would scale with traffic, not revenue.</span>
+      </div>
+      <div class="criterion">
+        <span class="k">Language coverage</span>
+        <span class="v">Must handle Amharic alongside English and other source languages — Kumneger Media's core audience is Ethiopian. This was the deciding factor over more popular but Amharic-blind alternatives.</span>
+      </div>
+      <div class="criterion">
+        <span class="k">Deployability</span>
+        <span class="v">Must run in-process via transformers.js inside the existing NestJS API — no standalone Python microservice, no GPU cluster, no extra ops surface for a two-app monorepo to maintain.</span>
+      </div>
+      <div class="criterion">
+        <span class="k">Task fit over scale</span>
+        <span class="v">Each pipeline stage picked the smallest model that reliably does its one job, rather than one large general-purpose model doing all three.</span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-label"><span class="num">03</span> The three models</div>
+    <h2>What's loaded, and why that one</h2>
+    <div class="table-scroll">
+      <table class="specs">
+        <caption>Model specification table</caption>
+        <thead>
+          <tr>
+            <th scope="col">Model</th>
+            <th scope="col">Job</th>
+            <th scope="col">Footprint</th>
+            <th scope="col">Why this one</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <span class="model-name">LaBSE</span>
+              <code class="model-id">Xenova/LaBSE</code>
+            </td>
+            <td>Multilingual sentence embeddings for retrieval — finds trusted-source passages relevant to a claim.</td>
+            <td><span class="size-pill">~1.8 GB · fp32</span></td>
+            <td class="why">One of the few embedding models with solid Amharic support; a language-agnostic vector space means the claim and the evidence don't need to share a language.</td>
+          </tr>
+          <tr>
+            <td>
+              <span class="model-name">NLI DeBERTa v3 XSmall</span>
+              <code class="model-id">Xenova/nli-deberta-v3-xsmall</code>
+            </td>
+            <td>Entailment / contradiction / neutral classification — does the retrieved evidence actually support the claim?</td>
+            <td><span class="size-pill">~300 MB</span></td>
+            <td class="why">Runs per claim-evidence pair (up to 5 per article), so it has to be cheap. Xsmall is sufficient for a 3-way entailment call; a larger NLI model adds latency without changing verdicts.</td>
+          </tr>
+          <tr>
+            <td>
+              <span class="model-name">NLLB-200 Distilled</span>
+              <code class="model-id">Xenova/nllb-200-distilled-600M</code>
+            </td>
+            <td>Translation of non-English source content before it enters the pipeline.</td>
+            <td><span class="size-pill">~3.3 GB · fp32</span></td>
+            <td class="why">One of the only translation models with an explicit, well-supported Amharic code (<code>amh_Ethi</code>) — most translation models either lack Amharic or handle it poorly.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-label"><span class="num">04</span> Article lifecycle</div>
+    <h2>What happens to one story, end to end</h2>
+    <p>A cron job fires <code>runAllSources()</code> daily at 06:00 server time. Every active <code>NewsSource</code> is fetched in turn; each raw item is deduplicated by <code>sourceUrl</code> before anything expensive runs.</p>
+    <div class="pipeline">
+      <div class="stage">
+        <h3>Fetch</h3>
+        <span class="model-tag">RSS / HTML adapter</span>
+        <p>Pull latest items per source config; skip anything already stored by URL.</p>
+      </div>
+      <div class="connector">→</div>
+      <div class="stage">
+        <h3>Translate</h3>
+        <span class="model-tag">NLLB-200</span>
+        <p>Only runs when <code>source.language !== "en"</code>. Title and excerpt both pass through.</p>
+      </div>
+      <div class="connector">→</div>
+      <div class="stage">
+        <h3>Embed</h3>
+        <span class="model-tag">LaBSE</span>
+        <p>Translated title + summary embedded and stored on the <code>IngestedArticle</code> row.</p>
+      </div>
+      <div class="connector">→</div>
+      <div class="stage">
+        <h3>Draft</h3>
+        <span class="model-tag">CmsService</span>
+        <p>A DRAFT <code>Article</code> is created immediately, byline "Wire Desk — {source}", so nothing is ever public before scoring.</p>
+      </div>
+      <div class="connector">→</div>
+      <div class="stage">
+        <h3>Verify</h3>
+        <span class="model-tag">Retrieval + NLI</span>
+        <p>Scored against the trusted-source corpus. Formula in §05.</p>
+      </div>
+      <div class="connector">→</div>
+      <div class="stage">
+        <h3>Route</h3>
+        <span class="model-tag">Threshold check</span>
+        <p>Auto-publish, or leave in DRAFT for the editorial review queue.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-label"><span class="num">05</span> Scoring algorithm</div>
+    <h2>How a credibility score actually gets computed</h2>
+    <p>This is the part worth walking through slowly in the room — it's hand-written scoring logic, not a model output, and every threshold below is a tunable constant in <code>fact-check.service.ts</code> and <code>retrieval.service.ts</code>.</p>
+
+    <h3 class="inline">Retrieval constants</h3>
+    <div class="constants">
+      <div class="constant"><span class="name">MIN_SIMILARITY</span><span class="val">0.55</span></div>
+      <div class="constant"><span class="name">TOP_K</span><span class="val">5</span></div>
+      <div class="constant"><span class="name">Corpus scan window</span><span class="val">500 recent</span></div>
+      <div class="constant"><span class="name">ENTAILMENT_THRESHOLD</span><span class="val">0.45</span></div>
+      <div class="constant"><span class="name">CONTRADICTION_THRESHOLD</span><span class="val">0.45</span></div>
+      <div class="constant"><span class="name">NO_EVIDENCE_SCORE</span><span class="val">35</span></div>
+      <div class="constant"><span class="name">Auto-publish threshold</span><span class="val">75 (default)</span></div>
+    </div>
+    <p>The claim's LaBSE embedding is compared by cosine similarity against up to 500 of the most recently fetched articles that already have an embedding — brute-force, in application code, no ANN index. Anything under 0.55 similarity is discarded; the top 5 survivors go to the NLI model as evidence candidates. No candidates clears the bar at all → the article scores <code>NO_EVIDENCE_SCORE</code> (35) and stops there, no NLI call needed.</p>
+
+    <h3 class="inline">Per-evidence weighting</h3>
+    <p>Each surviving candidate is run through the NLI model as (evidence, claim). Its entailment/contradiction scores decide a stance — <em>supports</em> if entailment wins and clears 0.45, <em>refutes</em> if contradiction wins and clears 0.45, otherwise <em>neutral</em>. Each stance is weighted by <code>similarity × sourceTrustTier</code>, where a source's trust tier (1, 2, or 3, set per source in editorial config) maps to a weight of 1.0, 0.7, or 0.4 — a strong match against a tier-1 source counts for more than the same match against a tier-3 source.</p>
+
+    <div class="formula-block">
+      <div class="formula">netScore          = (supportWeight − refuteWeight) / totalWeight
+coverageFactor    = min(independentCorroboratingSources / 3, 1)
+credibilityScore  = round( 50 + (netScore × 50) × coverageFactor )   // clamped 0–100</div>
+      <p>The <code>coverageFactor</code> is the deliberate safeguard: even a single perfectly-matching, fully-supportive source can't push a score much past 50 on its own. It takes corroboration from 3 independent sources for the score to reach its full range — one lucky match isn't enough to call something verified.</p>
+    </div>
+
+    <h3 class="inline">Verdict, then the publish decision</h3>
+    <div class="verdicts">
+      <span class="verdict-pill"><span class="dot supported"></span><strong>SUPPORTED</strong> — net support, no major contradiction</span>
+      <span class="verdict-pill"><span class="dot refuted"></span><strong>REFUTED</strong> — net contradiction outweighs support</span>
+      <span class="verdict-pill"><span class="dot mixed"></span><strong>MIXED</strong> — support and refutation within 15% of each other</span>
+      <span class="verdict-pill"><span class="dot insufficient"></span><strong>INSUFFICIENT</strong> — no evidence cleared the similarity bar</span>
+    </div>
+    <p style="margin-top: 14px;">Only <strong>SUPPORTED</strong> articles scoring at or above the auto-publish threshold (default <strong>75</strong>, editable per-deployment in <code>IngestionSettings</code>) flip straight to <code>PUBLISHED</code>. Every other outcome — REFUTED, MIXED, INSUFFICIENT, or SUPPORTED-but-below-threshold — stays a DRAFT in the editorial review queue for a human to approve or reject.</p>
+  </section>
+
+  <section>
+    <div class="section-label"><span class="num">06</span> What the reader sees</div>
+    <h2>The score isn't just an internal number</h2>
+    <p>Every published article carries its report to the front end via <code>credibility-card.tsx</code>. The score, verdict label, and each evidence item's stance are shown directly to subscribers, alongside a link back to the original source — the aggregator promise made visible.</p>
+    <div class="reader-mock">
+      <div class="mock-card">
+        <span class="mock-label">Credibility report</span>
+        <div class="mock-score">78% <span class="mock-verdict">— Likely Supported</span></div>
+        <p class="mock-copy">Evidence found in 2 independent sources across 2 languages. This reflects corroboration against our tracked sources, not an absolute verdict.</p>
+        <div class="mock-evidence">
+          <div class="row1"><strong>Reuters</strong><span class="stance-tag">Supports · EN</span></div>
+          <p class="snippet">Ethiopian officials confirmed the infrastructure agreement Tuesday, according to a joint statement…</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-label"><span class="num">07</span> Deliberate design calls</div>
+    <h2>Decisions worth defending in the room</h2>
+    <p><strong>Conservative by construction.</strong> The coverage factor in §05 means a thin source corpus can't be gamed into a false "verified" — an unrelated or weakly-evidenced article lands at INSUFFICIENT rather than an inflated score. Optimizing for fewer false positives, not a cleaner-looking number.</p>
+    <p><strong>No vector database.</strong> At current volume, the trusted-source corpus is small enough that a 500-row in-memory cosine scan in application code beats the operational cost of standing up Pinecone/pgvector/etc. Worth revisiting once the corpus grows past that window — flagged again in §08.</p>
+    <p><strong>An escape hatch, not the default.</strong> Google Translate is wired in as an alternate provider (<code>TRANSLATION_PROVIDER=google</code>) since it was requested by name early on, but NLLB stays the default specifically to keep the pipeline free.</p>
+  </section>
+
+  <section>
+    <div class="section-label"><span class="num">08</span> Open items</div>
+    <h2>What to raise proactively</h2>
+    <div class="caveat-list">
+      <div class="caveat">
+        <span class="tag">Not done yet</span>
+        <p><strong>Still full fp32 builds.</strong> LaBSE and NLLB together account for most of a ~5 GB first-run download. Switching to quantized int8/q8 builds would cut that roughly 4x with minimal accuracy loss — identified during the build, not yet scheduled.</p>
+      </div>
+      <div class="caveat">
+        <span class="tag">Scaling watch</span>
+        <p><strong>Retrieval is brute-force over the 500 most recent articles.</strong> Fine at today's ingestion volume; if the trusted-source corpus grows well past that, the fixed-500 window either needs to grow or the scan needs an actual index. Good question to put to the AI engineer directly.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Source of truth: <code>apps/api/src/ingestion/</code></span>
+    <span>Aggregator model — headline, summary, credibility report, link to original. No full republish.</span>
+  </footer>
+
+</div>
