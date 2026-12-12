@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { useBlockSubmitWhileUploading } from "./use-block-submit-while-uploading";
 
 type UploadStatus = "idle" | "uploading" | "error";
 
@@ -19,6 +20,11 @@ export function ImageUploader({
   const [error, setError] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useBlockSubmitWhileUploading(rootRef, status === "uploading", () =>
+    setError("The image is still uploading. Save again once it finishes.")
+  );
 
   async function uploadFile(file: File) {
     if (file.size > 4 * 1024 * 1024) {
@@ -65,7 +71,7 @@ export function ImageUploader({
   }
 
   return (
-    <div>
+    <div ref={rootRef}>
       <label className="text-sm font-medium text-[var(--color-paper)]">{label}</label>
 
       <div

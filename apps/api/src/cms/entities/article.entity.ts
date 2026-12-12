@@ -39,6 +39,9 @@ export class ArticleEntity {
   @Column({ type: "varchar", length: 500, nullable: true })
   heroImageUrl!: string | null;
 
+  @Column({ type: "simple-json", nullable: true })
+  galleryImageUrls!: string[] | null;
+
   @Column({ length: 120 })
   authorName!: string;
 

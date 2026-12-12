@@ -47,6 +47,10 @@ export async function createEditorialArticle(
     summary,
     content,
     heroImageUrl: String(formData.get("heroImageUrl") ?? "").trim() || undefined,
+    galleryImageUrls: formData
+      .getAll("galleryImageUrls")
+      .map((value) => String(value).trim())
+      .filter(Boolean),
     authorName,
     access: String(formData.get("access") ?? "metered"),
     featured: formData.get("featured") === "on",

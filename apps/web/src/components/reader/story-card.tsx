@@ -1,6 +1,5 @@
 type StoryCardFactCheck = {
   verdict: "supported" | "refuted" | "mixed" | "insufficient";
-  credibilityScore: number;
 };
 
 type StoryCardProps = {
@@ -68,7 +67,7 @@ export function StoryCard({
           <span
             className={`absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold shadow-[var(--shadow-soft)] ${verdict.className}`}
           >
-            {factCheck?.credibilityScore}% · {verdict.label}
+            {verdict.label}
           </span>
         ) : null}
       </a>

@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { ImageUploader } from "@/components/editorial/image-uploader";
+import { GalleryUploader } from "@/components/editorial/gallery-uploader";
 import type { CmsCategory, CmsTag } from "@/lib/cms-api";
 import { createEditorialArticle, type CreateArticleFormState } from "./actions";
 
@@ -123,7 +124,11 @@ export function NewArticleForm({
           </div>
 
           <div className="md:col-span-2">
-            <ImageUploader name="heroImageUrl" label="Hero image" />
+            <ImageUploader name="heroImageUrl" label="Cover image" />
+          </div>
+
+          <div className="md:col-span-2">
+            <GalleryUploader name="galleryImageUrls" label="More images (gallery)" />
           </div>
 
           <div>

@@ -25,7 +25,6 @@ export type ReaderFeedArticle = {
   origin: { sourceName: string; sourceUrl: string | null; language: string } | null;
   factCheck: {
     verdict: "supported" | "refuted" | "mixed" | "insufficient";
-    credibilityScore: number;
     evidence: ReaderFactCheckEvidence[];
   } | null;
   categories: Array<{
@@ -51,6 +50,7 @@ export type ReaderArticleResponse = {
   article: ReaderFeedArticle & {
     content: string | null;
     previewContent: string;
+    galleryImageUrls?: string[];
   };
   access: {
     allow: boolean;

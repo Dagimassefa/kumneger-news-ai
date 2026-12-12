@@ -62,6 +62,7 @@ export type CmsArticle = {
   summary: string;
   content: string;
   heroImageUrl: string | null;
+  galleryImageUrls: string[] | null;
   authorName: string;
   reviewerName: string | null;
   status: CmsArticleStatus;

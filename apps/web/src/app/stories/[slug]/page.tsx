@@ -83,6 +83,29 @@ export default async function StoryPage({
                 </p>
               </div>
 
+              {access.allow && article.galleryImageUrls && article.galleryImageUrls.length > 0 ? (
+                <section className="grid gap-4 sm:grid-cols-2">
+                  {article.galleryImageUrls.map((url, index) => (
+                    <a
+                      key={`${url}-${index}`}
+                      href={url}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      className={`block overflow-hidden rounded-[1.5rem] border border-[var(--color-line)] ${
+                        article.galleryImageUrls!.length % 2 === 1 && index === 0 ? "sm:col-span-2" : ""
+                      }`}
+                    >
+                      <img
+                        src={url}
+                        alt={`${article.headline} — image ${index + 1}`}
+                        loading="lazy"
+                        className="h-full max-h-[28rem] w-full object-cover transition duration-500 hover:scale-[1.02]"
+                      />
+                    </a>
+                  ))}
+                </section>
+              ) : null}
+
               {access.allow ? (
                 <div className="rounded-[1.75rem] border border-[rgba(47,106,81,0.2)] bg-[var(--color-success-soft)] p-5 text-sm leading-7 text-[var(--color-success)]">
                   {access.decision === "active_subscriber"

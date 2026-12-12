@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { CredibilityPanel } from "@/components/editorial/credibility-panel";
 import { EditorialShell } from "@/components/editorial/editorial-shell";
 import { ImageUploader } from "@/components/editorial/image-uploader";
+import { GalleryUploader } from "@/components/editorial/gallery-uploader";
 import { formatCmsLabel, getCmsArticle, getCmsCategories, getCmsTags } from "@/lib/cms-api";
 import { requireEditorialSession } from "@/lib/editorial-session";
 import { changeEditorialArticleStatus, updateEditorialArticle } from "./actions";
@@ -161,8 +162,15 @@ export default async function EditorialArticleDetailPage({
             <div className="md:col-span-2">
               <ImageUploader
                 name="heroImageUrl"
-                label="Hero image"
+                label="Cover image"
                 defaultValue={article.heroImageUrl}
+              />
+            </div>
+            <div className="md:col-span-2">
+              <GalleryUploader
+                name="galleryImageUrls"
+                label="More images (gallery)"
+                defaultValue={article.galleryImageUrls}
               />
             </div>
             <div>

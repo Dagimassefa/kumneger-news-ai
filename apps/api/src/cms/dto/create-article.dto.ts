@@ -31,6 +31,12 @@ export class CreateArticleDto {
   @IsUrl({ require_tld: false })
   heroImageUrl?: string;
 
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(20)
+  @IsUrl({ require_tld: false }, { each: true })
+  galleryImageUrls?: string[];
+
   @IsString()
   @MaxLength(120)
   authorName!: string;

@@ -33,7 +33,13 @@ export class UpdateArticleDto {
 
   @IsOptional()
   @IsUrl({ require_tld: false })
-  heroImageUrl?: string;
+  heroImageUrl?: string | null;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(20)
+  @IsUrl({ require_tld: false }, { each: true })
+  galleryImageUrls?: string[];
 
   @IsOptional()
   @IsString()

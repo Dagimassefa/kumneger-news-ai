@@ -31,7 +31,12 @@ export async function updateEditorialArticle(articleId: string, formData: FormDa
     slug: slugify(String(formData.get("slug") ?? "").trim() || headline),
     summary: String(formData.get("summary") ?? "").trim(),
     content: String(formData.get("content") ?? "").trim(),
-    heroImageUrl: String(formData.get("heroImageUrl") ?? "").trim() || undefined,
+    // null (not undefined) so removing the cover image actually clears it.
+    heroImageUrl: String(formData.get("heroImageUrl") ?? "").trim() || null,
+    galleryImageUrls: formData
+      .getAll("galleryImageUrls")
+      .map((value) => String(value).trim())
+      .filter(Boolean),
     authorName: String(formData.get("authorName") ?? "").trim(),
     access: String(formData.get("access") ?? "").trim(),
     featured: formData.get("featured") === "on",

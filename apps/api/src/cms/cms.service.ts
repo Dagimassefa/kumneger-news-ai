@@ -79,6 +79,7 @@ export class CmsService {
     const article = this.articleRepository.create({
       ...dto,
       heroImageUrl: dto.heroImageUrl ?? null,
+      galleryImageUrls: dto.galleryImageUrls ?? [],
       featured: dto.featured ?? false,
       pinned: dto.pinned ?? false,
       scheduledFor: dto.scheduledFor ? new Date(dto.scheduledFor) : null,

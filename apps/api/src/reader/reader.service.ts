@@ -275,7 +275,6 @@ export class ReaderService {
       factCheck: article.factCheckReport
         ? {
             verdict: article.factCheckReport.verdict,
-            credibilityScore: article.factCheckReport.credibilityScore,
             evidence: article.factCheckReport.evidence
           }
         : null,
@@ -296,6 +295,7 @@ export class ReaderService {
     return {
       ...this.serializeFeedArticle(article),
       content: allowFullContent ? article.content : null,
+      galleryImageUrls: allowFullContent ? (article.galleryImageUrls ?? []) : [],
       previewContent: this.buildPreview(article.content)
     };
   }

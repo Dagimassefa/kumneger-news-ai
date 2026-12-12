@@ -2,7 +2,6 @@ import type { ReaderFactCheckEvidence } from "@/lib/reader/reader-api";
 
 type FactCheck = {
   verdict: "supported" | "refuted" | "mixed" | "insufficient";
-  credibilityScore: number;
   evidence: ReaderFactCheckEvidence[];
 };
 
@@ -52,8 +51,7 @@ export function CredibilityCard({ factCheck, origin }: { factCheck: FactCheck | 
       {factCheck ? (
         <div className="mt-3 space-y-3">
           <p className="text-2xl font-semibold text-[var(--color-ink)]">
-            {factCheck.credibilityScore}%{" "}
-            <span className={`text-base font-medium ${verdict?.className}`}>— {verdict?.label}</span>
+            <span className={verdict?.className}>{verdict?.label}</span>
           </p>
           <p className="text-sm leading-6 text-[var(--color-ink-muted)]">
             {factCheck.evidence.length > 0
