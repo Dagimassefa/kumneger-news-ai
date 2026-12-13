@@ -1,26 +1,34 @@
 @import "tailwindcss";
 
-:root {
-  --color-background: #f7f3eb;
-  --color-background-strong: #efe6d9;
-  --color-surface: rgba(255, 255, 255, 0.74);
-  --color-surface-strong: #fffdf8;
-  --color-ink: #1f2a2e;
-  --color-ink-muted: #526066;
-  --color-ink-soft: #7b867e;
-  --color-accent: #a14c2f;
-  --color-accent-strong: #823723;
-  --color-accent-soft: #ead3c9;
-  --color-secondary: #295a56;
-  --color-line: rgba(31, 42, 46, 0.1);
-  --color-line-strong: rgba(31, 42, 46, 0.2);
-  --color-success: #2f6a51;
-  --color-success-soft: rgba(47, 106, 81, 0.12);
-  --color-warning-soft: rgba(161, 76, 47, 0.12);
-  --shadow-soft: 0 18px 45px rgba(58, 44, 22, 0.1);
-  --shadow-strong: 0 26px 70px rgba(58, 44, 22, 0.16);
+@font-face {
+  font-family: "Noto Sans Ethiopic";
+  src: url("./fonts/noto-sans-ethiopic.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+1200-137F, U+1380-139F, U+2D80-2DDF, U+AB00-AB2F;
+}
 
-  /* Legacy aliases used by editorial and billing screens */
+:root {
+  --color-background: #f8f9fb;
+  --color-background-strong: #f3f4f6;
+  --color-surface: #ffffff;
+  --color-surface-strong: #ffffff;
+  --color-ink: #171717;
+  --color-ink-muted: #374151;
+  --color-ink-soft: #5e6674;
+  --color-accent: #b30d05;
+  --color-accent-strong: #920a04;
+  --color-accent-soft: #fef2f2;
+  --color-secondary: #374151;
+  --color-line: #e5e7eb;
+  --color-line-strong: #cbd0d7;
+  --color-success: #15803d;
+  --color-success-soft: #f0fdf4;
+  --color-warning-soft: #fffbeb;
+  --shadow-soft: 0 1px 3px rgba(0,0,0,.06);
+  --shadow-strong: 0 4px 16px rgba(0,0,0,.08);
+  /* Existing editorial screens use these dark-surface aliases. */
   --color-paper: #f6efe4;
   --color-panel: #1f2a2e;
   --color-panel-soft: #2a353a;
@@ -52,12 +60,9 @@
 
   body {
     margin: 0;
-    background:
-      radial-gradient(circle at top left, rgba(161, 76, 47, 0.08), transparent 24%),
-      radial-gradient(circle at 86% 10%, rgba(41, 90, 86, 0.1), transparent 20%),
-      linear-gradient(180deg, #fbf8f2 0%, #f5eee2 100%);
+    background: var(--color-background);
     color: var(--color-ink);
-    font-family: var(--font-body), sans-serif;
+    font-family: var(--font-body), "Noto Sans Ethiopic", sans-serif;
     min-height: 100vh;
   }
 
@@ -82,7 +87,7 @@
 
 @layer components {
   .display-font {
-    font-family: var(--font-display), serif;
+    font-family: var(--font-display), "Noto Sans Ethiopic", serif;
   }
 
   .text-balance {
@@ -187,3 +192,52 @@
     mask-image: linear-gradient(180deg, transparent 0, black 24px, black calc(100% - 24px), transparent 100%);
   }
 }
+
+@layer base {
+  :focus-visible { outline: 3px solid #2563eb; outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  }
+}
+@layer components {
+  .page-shell::before, .page-shell::after, .ambient-orb { display: none; }
+  .story-prose { max-width: 780px; }
+  .story-prose p { font-size: 1.125rem; line-height: 1.8; overflow-wrap: anywhere; }
+}
+
+@layer components {
+  .editorial-actions > a, .editorial-actions > button { border: 1px solid #d1d5db; border-radius: .375rem; background: #fff; color: #374151; }
+  .editorial-actions > a:first-child, .editorial-actions > button:first-child { border-color: #b30d05; background: #b30d05; color: #fff; }
+  .editorial-actions > a:hover, .editorial-actions > button:hover { border-color: #920a04; color: #920a04; }
+  .editorial-actions > a:first-child:hover, .editorial-actions > button:first-child:hover { background: #920a04; color: #fff; }
+}
+
+/* Transitional newsroom theme: the existing module markup shares these legacy
+   utilities, so scope the light palette to the workspace without affecting auth. */
+.editorial-content {
+  --color-paper: #171717;
+  --color-panel: #ffffff;
+  --color-panel-soft: #f8f9fb;
+  --color-mist: #4b5563;
+  --color-gold: #b30d05;
+  --color-gold-soft: #920a04;
+  --color-rust: #b30d05;
+  --color-rust-soft: #991b1b;
+  --color-sky: #1d4ed8;
+  --color-mint: #15803d;
+  color: #171717;
+}
+.editorial-content [class*="bg-black/"] { background-color: #f8f9fb; }
+.editorial-content [class*="bg-white/"] { background-color: #f8f9fb; }
+.editorial-content [class*="border-white/"] { border-color: #e5e7eb; }
+.editorial-content [class*="bg-[linear-gradient"] { background: #fff; }
+.editorial-content [class*="bg-[rgba(14,19,23"] { background: #fff; }
+.editorial-content [class*="bg-[var(--color-gold)]"] { color: #fff; }
+.editorial-content [class*="hover:bg-[var(--color-gold-soft)]"]:hover { color: #fff; }
+.editorial-content input, .editorial-content select, .editorial-content textarea { color: #171717; }
+.editorial-content [class*="rounded-[2rem]"], .editorial-content [class*="rounded-[1.75rem]"], .editorial-content [class*="rounded-[1.5rem]"] { border-radius: .375rem; }
+
+.editorial-actions > a, .editorial-actions > button { border: 1px solid #d1d5db; border-radius: .375rem; background: #fff; color: #374151; }
+.editorial-actions > a:first-child, .editorial-actions > button:first-child { border-color: #b30d05; background: #b30d05; color: #fff; }
+.editorial-actions > a:hover, .editorial-actions > button:hover { border-color: #920a04; color: #920a04; }
+.editorial-actions > a:first-child:hover, .editorial-actions > button:first-child:hover { background: #920a04; color: #fff; }

@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { isNavLinkActive } from "./public-nav-links";
 
 type NavLink = {
@@ -18,6 +18,12 @@ export function MobileMenu({
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const pathname = usePathname();
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => { if (event.key === "Escape") setIsOpen(false); };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [isOpen]);
 
   return (
     <div className="lg:hidden">
@@ -25,6 +31,7 @@ export function MobileMenu({
         type="button"
         aria-label={isOpen ? "Close menu" : "Open menu"}
         aria-expanded={isOpen}
+        aria-controls="public-mobile-navigation"
         onClick={() => setIsOpen((open) => !open)}
         className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--color-line-strong)] bg-white/80 text-[var(--color-ink)] transition hover:bg-white"
       >
@@ -41,7 +48,7 @@ export function MobileMenu({
       </button>
 
       {isOpen ? (
-        <div className="absolute inset-x-0 top-full border-b border-[var(--color-line)] bg-[rgba(247,243,235,0.98)] px-6 py-6 shadow-[var(--shadow-strong)] backdrop-blur-xl">
+        <div id="public-mobile-navigation" className="absolute inset-x-0 top-full border-b border-[var(--color-line)] bg-white px-6 py-6 shadow-[var(--shadow-strong)] backdrop-blur-xl">
           <nav className="flex flex-col gap-2">
             {navLinks.map((link) => {
               const active = isNavLinkActive(pathname, link.href);

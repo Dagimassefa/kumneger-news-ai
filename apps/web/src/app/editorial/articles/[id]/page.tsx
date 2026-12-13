@@ -93,35 +93,35 @@ export default async function EditorialArticleDetailPage({
         >
           <div className="grid gap-5 md:grid-cols-2">
             <div className="md:col-span-2">
-              <label className="text-sm font-medium">Headline</label>
+              <label htmlFor="edit-headline" className="text-sm font-medium">Headline</label>
               <input
-                name="headline"
+                id="edit-headline" name="headline"
                 defaultValue={article.headline}
                 required
                 className="mt-2 w-full rounded-[1rem] border border-white/10 bg-black/20 px-4 py-3 text-sm outline-none transition focus:border-[var(--color-gold)]/40"
               />
             </div>
             <div>
-              <label className="text-sm font-medium">Slug</label>
+              <label htmlFor="edit-slug" className="text-sm font-medium">Slug</label>
               <input
-                name="slug"
+                id="edit-slug" name="slug"
                 defaultValue={article.slug}
                 className="mt-2 w-full rounded-[1rem] border border-white/10 bg-black/20 px-4 py-3 text-sm outline-none transition focus:border-[var(--color-gold)]/40"
               />
             </div>
             <div>
-              <label className="text-sm font-medium">Author</label>
+              <label htmlFor="edit-authorName" className="text-sm font-medium">Author</label>
               <input
-                name="authorName"
+                id="edit-authorName" name="authorName"
                 defaultValue={article.authorName}
                 required
                 className="mt-2 w-full rounded-[1rem] border border-white/10 bg-black/20 px-4 py-3 text-sm outline-none transition focus:border-[var(--color-gold)]/40"
               />
             </div>
             <div>
-              <label className="text-sm font-medium">Access</label>
+              <label htmlFor="edit-access" className="text-sm font-medium">Access</label>
               <select
-                name="access"
+                id="edit-access" name="access"
                 defaultValue={article.access}
                 className="mt-2 w-full rounded-[1rem] border border-white/10 bg-black/20 px-4 py-3 text-sm outline-none transition focus:border-[var(--color-gold)]/40"
               >
@@ -131,18 +131,18 @@ export default async function EditorialArticleDetailPage({
               </select>
             </div>
             <div>
-              <label className="text-sm font-medium">Scheduled for</label>
+              <label htmlFor="edit-scheduledFor" className="text-sm font-medium">Scheduled for</label>
               <input
                 type="datetime-local"
-                name="scheduledFor"
+                id="edit-scheduledFor" name="scheduledFor"
                 defaultValue={article.scheduledFor ? article.scheduledFor.slice(0, 16) : ""}
                 className="mt-2 w-full rounded-[1rem] border border-white/10 bg-black/20 px-4 py-3 text-sm outline-none transition focus:border-[var(--color-gold)]/40"
               />
             </div>
             <div className="md:col-span-2">
-              <label className="text-sm font-medium">Summary</label>
+              <label htmlFor="edit-summary" className="text-sm font-medium">Summary</label>
               <textarea
-                name="summary"
+                id="edit-summary" name="summary"
                 rows={4}
                 defaultValue={article.summary}
                 required
@@ -150,9 +150,9 @@ export default async function EditorialArticleDetailPage({
               />
             </div>
             <div className="md:col-span-2">
-              <label className="text-sm font-medium">Content</label>
+              <label htmlFor="edit-content" className="text-sm font-medium">Content</label>
               <textarea
-                name="content"
+                id="edit-content" name="content"
                 rows={14}
                 defaultValue={article.content}
                 required
@@ -174,25 +174,25 @@ export default async function EditorialArticleDetailPage({
               />
             </div>
             <div>
-              <label className="text-sm font-medium">SEO title</label>
+              <label htmlFor="edit-seoTitle" className="text-sm font-medium">SEO title</label>
               <input
-                name="seoTitle"
+                id="edit-seoTitle" name="seoTitle"
                 defaultValue={article.seoTitle ?? ""}
                 className="mt-2 w-full rounded-[1rem] border border-white/10 bg-black/20 px-4 py-3 text-sm outline-none transition focus:border-[var(--color-gold)]/40"
               />
             </div>
             <div>
-              <label className="text-sm font-medium">Change summary</label>
+              <label htmlFor="edit-changeSummary" className="text-sm font-medium">Change summary</label>
               <input
-                name="changeSummary"
+                id="edit-changeSummary" name="changeSummary"
                 placeholder="What changed?"
                 className="mt-2 w-full rounded-[1rem] border border-white/10 bg-black/20 px-4 py-3 text-sm outline-none transition focus:border-[var(--color-gold)]/40"
               />
             </div>
             <div className="md:col-span-2">
-              <label className="text-sm font-medium">SEO description</label>
+              <label htmlFor="edit-seoDescription" className="text-sm font-medium">SEO description</label>
               <textarea
-                name="seoDescription"
+                id="edit-seoDescription" name="seoDescription"
                 rows={3}
                 defaultValue={article.seoDescription ?? ""}
                 className="mt-2 w-full rounded-[1rem] border border-white/10 bg-black/20 px-4 py-3 text-sm leading-6 outline-none transition focus:border-[var(--color-gold)]/40"
@@ -315,14 +315,16 @@ export default async function EditorialArticleDetailPage({
             </div>
 
             <form action={workflowAction} className="mt-5 space-y-3">
+              <label htmlFor="workflow-note" className="block text-sm font-medium">Workflow note</label>
               <textarea
-                name="note"
+                id="workflow-note" name="note"
                 rows={3}
                 placeholder="Workflow note"
                 className="w-full rounded-[1rem] border border-white/10 bg-black/20 px-4 py-3 text-sm outline-none transition focus:border-[var(--color-gold)]/40"
               />
+              <label htmlFor="workflow-scheduled-for" className="block text-sm font-medium">Schedule publication</label>
               <input
-                type="datetime-local"
+                id="workflow-scheduled-for" type="datetime-local"
                 name="scheduledFor"
                 className="w-full rounded-[1rem] border border-white/10 bg-black/20 px-4 py-3 text-sm outline-none transition focus:border-[var(--color-gold)]/40"
               />

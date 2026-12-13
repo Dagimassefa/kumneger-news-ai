@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { useBlockSubmitWhileUploading } from "./use-block-submit-while-uploading";
 
 type UploadStatus = "idle" | "uploading" | "error";
@@ -14,6 +14,7 @@ export function ImageUploader({
   label: string;
   defaultValue?: string | null;
 }) {
+  const id = useId();
   const [value, setValue] = useState(defaultValue ?? "");
   const [previewSrc, setPreviewSrc] = useState(defaultValue ?? "");
   const [status, setStatus] = useState<UploadStatus>("idle");
@@ -72,7 +73,7 @@ export function ImageUploader({
 
   return (
     <div ref={rootRef}>
-      <label className="text-sm font-medium text-[var(--color-paper)]">{label}</label>
+      <p id={`${id}-label`} className="text-sm font-medium text-[var(--color-paper)]">{label}</p>
 
       <div
         onDragOver={(event) => {
@@ -93,6 +94,7 @@ export function ImageUploader({
         tabIndex={0}
         onKeyDown={(event) => {
           if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
             inputRef.current?.click();
           }
         }}
@@ -110,13 +112,10 @@ export function ImageUploader({
           />
         ) : (
           <>
-            <span className="text-3xl" aria-hidden="true">
-              🖼️
-            </span>
             <p className="text-sm text-[var(--color-paper)]">
               Drag and drop an image, or click to browse
             </p>
-            <p className="text-xs text-[var(--color-mist)]">PNG, JPEG, WebP, or GIF up to 8MB</p>
+            <p className="text-xs text-[var(--color-mist)]">PNG, JPEG, WebP, GIF, or AVIF up to 4 MB</p>
           </>
         )}
 
@@ -129,7 +128,7 @@ export function ImageUploader({
         <input
           ref={inputRef}
           type="file"
-          accept="image/*"
+          accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
           className="hidden"
           onChange={(event) => {
             const file = event.target.files?.[0];
@@ -141,11 +140,12 @@ export function ImageUploader({
         />
       </div>
 
-      {error ? <p className="mt-2 text-xs text-[var(--color-rust-soft)]">{error}</p> : null}
+      {error ? <p role="alert" className="mt-2 text-xs text-[var(--color-rust-soft)]">{error}</p> : null}
 
       <div className="mt-3 flex items-center gap-3">
         <input
           type="url"
+          aria-label={`${label} URL`}
           value={value}
           onChange={(event) => {
             setValue(event.target.value);

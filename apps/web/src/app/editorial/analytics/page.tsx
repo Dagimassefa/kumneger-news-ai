@@ -4,6 +4,9 @@ import { requireEditorialSession } from "@/lib/editorial-session";
 
 export default async function EditorialAnalyticsPage() {
   const session = await requireEditorialSession();
+  if (session.role === "writer") {
+    return <EditorialShell eyebrow="Analytics" title="Access unavailable" currentPath="/editorial/analytics" user={session}><p role="alert" className="border border-gray-200 bg-white p-5 text-sm text-gray-700">Your editorial role does not have access to this page.</p></EditorialShell>;
+  }
   const { data, isFallback } = await getEditorialAnalyticsDashboard();
 
   const kpis = data?.kpis ?? {
@@ -28,6 +31,7 @@ export default async function EditorialAnalyticsPage() {
         </div>
       ) : null}
 
+      {!isFallback && data ? <>
       <section className="grid gap-6 lg:grid-cols-3">
         <article className="rounded-[1.75rem] border border-white/10 bg-[var(--color-panel)] p-6">
           <p className="text-sm text-[var(--color-mist)]">Free-to-paid conversion</p>
@@ -102,6 +106,7 @@ export default async function EditorialAnalyticsPage() {
           </section>
         </div>
       </section>
+      </> : null}
     </EditorialShell>
   );
 }

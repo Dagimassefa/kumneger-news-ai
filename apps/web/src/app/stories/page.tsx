@@ -44,41 +44,11 @@ export default async function StoriesPage() {
   return (
     <PublicSiteShell>
       <main className="mx-auto max-w-7xl px-6 pb-14 pt-10 lg:px-10 lg:pt-14">
-        <header className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
-          <div className="rounded-[2.25rem] border border-[var(--color-line)] bg-[linear-gradient(145deg,rgba(255,255,255,0.88),rgba(244,235,223,0.92))] p-8 shadow-[var(--shadow-strong)] lg:p-10">
-            <p className="section-label">Reader edition</p>
-            <h1 className="display-font mt-5 text-5xl leading-[0.96] text-[var(--color-ink)] lg:text-7xl">
-              Published stories, personalized picks, and metered reader access.
-            </h1>
-            <p className="mt-5 max-w-2xl text-sm leading-8 text-[var(--color-ink-muted)]">
-              This surface blends top coverage, lightweight personalization, and trending signals
-              into a cleaner reading experience with stronger visual hierarchy.
-            </p>
-          </div>
-
-          <aside className="rounded-[2rem] border border-[var(--color-line)] bg-[var(--color-surface)] p-7 shadow-[var(--shadow-soft)]">
-            <p className="section-label">What readers get</p>
-            <div className="mt-6 grid gap-4">
-              {[
-                "Top stories selected by the newsroom",
-                "Recommendations shaped by reading behavior",
-                "Metered access that keeps sampling simple"
-              ].map((item) => (
-                <div
-                  key={item}
-                  className="rounded-[1.5rem] border border-[var(--color-line)] bg-white/75 p-4 text-sm leading-7 text-[var(--color-ink-muted)]"
-                >
-                  {item}
-                </div>
-              ))}
-            </div>
-            {isFallback ? (
-              <div className="mt-5 rounded-[1.5rem] border border-[var(--color-line)] bg-[var(--color-warning-soft)] px-4 py-4 text-sm text-[var(--color-ink-muted)]">
-                Reader API is unavailable right now, so recommendation sections may stay empty until
-                the backend and database are running.
-              </div>
-            ) : null}
-          </aside>
+        <header className="border-b-2 border-[var(--color-ink)] pb-5">
+          <p className="section-label">Kumneger Media</p>
+          <h1 className="display-font mt-2 text-5xl font-bold leading-tight">Stories</h1>
+          <p className="mt-3 text-[var(--color-ink-muted)]">Explore the latest reporting and stories from our newsroom.</p>
+          {isFallback ? <p role="status" className="mt-5 border-l-4 border-[var(--color-accent)] bg-white p-4 text-sm">Stories are temporarily unavailable. Please try again later.</p> : null}
         </header>
 
         <div className="mt-10 space-y-12">

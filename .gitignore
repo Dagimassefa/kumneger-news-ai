@@ -6,8 +6,7 @@ coverage
 .turbo
 .vercel
 .deployment-tools
-.env
-.env.local
 .env.*.local
 *.tsbuildinfo
 /apps/api/uploads
+config.bat

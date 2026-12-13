@@ -17,20 +17,19 @@ type StatusBadgeProps = {
 };
 
 const toneMap: Record<StatusBadgeProps["tone"], string> = {
-  draft: "border-white/10 bg-white/8 text-[var(--color-mist)]",
-  in_review: "border-[rgba(228,182,77,0.3)] bg-[rgba(228,182,77,0.18)] text-[var(--color-gold-soft)]",
-  scheduled: "border-[rgba(79,123,164,0.35)] bg-[rgba(79,123,164,0.18)] text-[var(--color-sky)]",
-  published: "border-[rgba(74,140,108,0.35)] bg-[rgba(74,140,108,0.18)] text-[var(--color-mint)]",
-  unpublished: "border-[rgba(201,192,179,0.2)] bg-[rgba(201,192,179,0.08)] text-[var(--color-mist)]",
-  metered: "border-[rgba(179,92,58,0.35)] bg-[rgba(179,92,58,0.18)] text-[var(--color-rust-soft)]",
-  free: "border-[rgba(74,140,108,0.35)] bg-[rgba(74,140,108,0.18)] text-[var(--color-mint)]",
-  subscriber_only:
-    "border-[rgba(228,182,77,0.35)] bg-[rgba(228,182,77,0.18)] text-[var(--color-gold-soft)]",
-  pending: "border-[rgba(228,182,77,0.3)] bg-[rgba(228,182,77,0.18)] text-[var(--color-gold-soft)]",
-  active: "border-[rgba(74,140,108,0.35)] bg-[rgba(74,140,108,0.18)] text-[var(--color-mint)]",
-  past_due: "border-[rgba(179,92,58,0.35)] bg-[rgba(179,92,58,0.18)] text-[var(--color-rust-soft)]",
-  canceled: "border-[rgba(201,192,179,0.2)] bg-[rgba(201,192,179,0.08)] text-[var(--color-mist)]",
-  expired: "border-[rgba(201,192,179,0.2)] bg-[rgba(201,192,179,0.08)] text-[var(--color-mist)]"
+  draft: "border-gray-300 bg-gray-100 text-gray-700",
+  in_review: "border-amber-300 bg-amber-50 text-amber-800",
+  scheduled: "border-blue-300 bg-blue-50 text-blue-800",
+  published: "border-green-300 bg-green-50 text-green-800",
+  unpublished: "border-gray-300 bg-gray-100 text-gray-700",
+  metered: "border-gray-300 bg-gray-100 text-gray-700",
+  free: "border-green-300 bg-green-50 text-green-800",
+  subscriber_only: "border-amber-300 bg-amber-50 text-amber-800",
+  pending: "border-amber-300 bg-amber-50 text-amber-800",
+  active: "border-green-300 bg-green-50 text-green-800",
+  past_due: "border-red-300 bg-red-50 text-red-800",
+  canceled: "border-gray-300 bg-gray-100 text-gray-700",
+  expired: "border-gray-300 bg-gray-100 text-gray-700"
 };
 
 export function StatusBadge({ tone, children }: StatusBadgeProps) {

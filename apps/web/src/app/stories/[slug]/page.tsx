@@ -1,6 +1,8 @@
 ﻿import { notFound } from "next/navigation";
+import { AdSidebar } from "@/components/reader/ad-sidebar";
 import { CredibilityCard } from "@/components/reader/credibility-card";
 import { PaywallCard } from "@/components/reader/paywall-card";
+import { getActiveAds } from "@/lib/ads-api";
 import { getReaderArticle } from "@/lib/reader/reader-api";
 
 import { PublicSiteShell } from "@/components/reader/public-site-shell";
@@ -23,7 +25,7 @@ export default async function StoryPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const { data, isFallback } = await getReaderArticle(slug);
+  const [{ data, isFallback }, ads] = await Promise.all([getReaderArticle(slug), getActiveAds()]);
 
   if (data.article.id === "fallback" && isFallback) {
     notFound();
@@ -41,7 +43,7 @@ export default async function StoryPage({
           Back to stories
         </a>
 
-        <article className="mt-6 rounded-[2.4rem] border border-[var(--color-line)] bg-[linear-gradient(180deg,rgba(255,255,255,0.8),rgba(244,235,223,0.88))] p-7 shadow-[var(--shadow-strong)] lg:p-10">
+        <article className="mt-6">
           <div className="max-w-4xl">
             <p className="text-xs uppercase tracking-[0.25em] text-[var(--color-accent)]">
               {article.categories[0]?.name ?? "General"} · {article.access.replaceAll("_", " ")}
@@ -75,9 +77,9 @@ export default async function StoryPage({
             </div>
           ) : null}
 
-          <div className="mt-10 grid gap-8 lg:grid-cols-[1.2fr_0.8fr]">
+          <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,780px)_minmax(240px,1fr)]">
             <div className="space-y-6">
-              <div className="story-prose rounded-[2rem] border border-[var(--color-line)] bg-[var(--color-surface-strong)] p-6 shadow-[var(--shadow-soft)] lg:p-8">
+              <div className="story-prose">
                 <p className="whitespace-pre-wrap text-base leading-9 text-[var(--color-ink)]">
                   {article.content ?? `${article.previewContent}...`}
                 </p>
@@ -155,14 +157,17 @@ export default async function StoryPage({
               ) : null}
             </div>
 
-            {access.decision !== "active_subscriber" ? (
-              <PaywallCard
-                message={access.paywallMessage}
-                used={access.used}
-                quota={access.quota}
-                remaining={access.remaining}
-              />
-            ) : null}
+            <div className="space-y-8">
+              {access.decision !== "active_subscriber" ? (
+                <PaywallCard
+                  message={access.paywallMessage}
+                  used={access.used}
+                  quota={access.quota}
+                  remaining={access.remaining}
+                />
+              ) : null}
+              <AdSidebar ads={ads} />
+            </div>
           </div>
         </article>
       </main>

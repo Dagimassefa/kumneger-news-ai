@@ -16,22 +16,9 @@ export function SiteFooter() {
       <div className="mx-auto max-w-7xl px-6 py-12 lg:px-10">
         <div className="grid gap-10 md:grid-cols-[1.3fr_0.85fr_0.85fr_1fr]">
           <div>
-            <a href="/" className="flex items-center gap-3">
-              <span className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--color-accent)]/25 bg-white/80 text-sm font-semibold text-[var(--color-accent)]">
-                KM
-              </span>
-              <div>
-                <p className="text-[11px] uppercase tracking-[0.35em] text-[var(--color-accent)]">
-                  Kumneger Media
-                </p>
-                <p className="display-font text-xl leading-none text-[var(--color-ink)]">
-                  Reader Platform
-                </p>
-              </div>
-            </a>
+            <a href="/" className="display-font text-4xl font-bold text-[var(--color-accent)]">Kumneger</a>
             <p className="mt-4 max-w-sm text-sm leading-7 text-[var(--color-ink-muted)]">
-              Independent reporting with a metered reading model: sample freely, then subscribe when
-              a story is worth paying for.
+              Independent reporting and stories from Kumneger Media.
             </p>
           </div>
 
@@ -84,14 +71,14 @@ export function SiteFooter() {
                   team@kumnegermedia.com
                 </a>
               </li>
-              <li className="text-[var(--color-ink-muted)]">Payments processed via Chapa</li>
+
             </ul>
           </div>
         </div>
 
         <div className="mt-10 flex flex-col gap-2 border-t border-[var(--color-line)] pt-6 text-xs text-[var(--color-ink-soft)] md:flex-row md:items-center md:justify-between">
           <p>© {new Date().getFullYear()} Kumneger Media. All rights reserved.</p>
-          <p>Built for readers who want more than the scroll.</p>
+
         </div>
       </div>
     </footer>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { ImageUploader } from "@/components/editorial/image-uploader";
 import { GalleryUploader } from "@/components/editorial/gallery-uploader";
 import type { CmsCategory, CmsTag } from "@/lib/cms-api";
@@ -19,8 +19,8 @@ function slugify(value: string) {
     .slice(0, 220);
 }
 
-function FieldLabel({ children }: { children: React.ReactNode }) {
-  return <label className="text-sm font-medium text-[var(--color-paper)]">{children}</label>;
+function FieldLabel({ children, htmlFor }: { children: React.ReactNode; htmlFor: string }) {
+  return <label htmlFor={htmlFor} className="text-sm font-medium text-[var(--color-paper)]">{children}</label>;
 }
 
 export function NewArticleForm({
@@ -35,15 +35,23 @@ export function NewArticleForm({
   const [state, formAction, pending] = useActionState(createEditorialArticle, initialState);
   const [slugEdited, setSlugEdited] = useState(false);
   const [slug, setSlug] = useState("");
+  const [dirty, setDirty] = useState(false);
+  useEffect(() => { if (state.error) setDirty(true); }, [state.error]);
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = ""; };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
 
   return (
-    <form action={formAction} className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+    <form action={formAction} onChange={() => setDirty(true)} onSubmit={() => setDirty(false)} className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
       <section className="space-y-6 rounded-[1.8rem] border border-white/10 bg-[rgba(14,19,23,0.7)] p-6">
         <div className="grid gap-5 md:grid-cols-2">
           <div className="md:col-span-2">
-            <FieldLabel>Headline</FieldLabel>
+            <FieldLabel htmlFor="new-headline">Headline</FieldLabel>
             <input
-              name="headline"
+              id="new-headline" name="headline"
               required
               onChange={(event) => {
                 if (!slugEdited) {
@@ -56,9 +64,9 @@ export function NewArticleForm({
           </div>
 
           <div>
-            <FieldLabel>Slug</FieldLabel>
+            <FieldLabel htmlFor="new-slug">Slug</FieldLabel>
             <input
-              name="slug"
+              id="new-slug" name="slug"
               value={slug}
               onChange={(event) => {
                 setSlugEdited(true);
@@ -70,9 +78,9 @@ export function NewArticleForm({
           </div>
 
           <div>
-            <FieldLabel>Author</FieldLabel>
+            <FieldLabel htmlFor="new-authorName">Author</FieldLabel>
             <input
-              name="authorName"
+              id="new-authorName" name="authorName"
               required
               defaultValue={authorName}
               className="mt-2 w-full rounded-[1rem] border border-white/10 bg-black/20 px-4 py-3 text-sm text-[var(--color-paper)] outline-none transition focus:border-[var(--color-gold)]/40"
@@ -80,9 +88,9 @@ export function NewArticleForm({
           </div>
 
           <div>
-            <FieldLabel>Access</FieldLabel>
+            <FieldLabel htmlFor="new-access">Access</FieldLabel>
             <select
-              name="access"
+              id="new-access" name="access"
               defaultValue="metered"
               className="mt-2 w-full rounded-[1rem] border border-white/10 bg-black/20 px-4 py-3 text-sm text-[var(--color-paper)] outline-none transition focus:border-[var(--color-gold)]/40"
             >
@@ -93,18 +101,18 @@ export function NewArticleForm({
           </div>
 
           <div>
-            <FieldLabel>Schedule publish time</FieldLabel>
+            <FieldLabel htmlFor="new-scheduledFor">Schedule publish time</FieldLabel>
             <input
               type="datetime-local"
-              name="scheduledFor"
+              id="new-scheduledFor" name="scheduledFor"
               className="mt-2 w-full rounded-[1rem] border border-white/10 bg-black/20 px-4 py-3 text-sm text-[var(--color-paper)] outline-none transition focus:border-[var(--color-gold)]/40"
             />
           </div>
 
           <div className="md:col-span-2">
-            <FieldLabel>Summary</FieldLabel>
+            <FieldLabel htmlFor="new-summary">Summary</FieldLabel>
             <textarea
-              name="summary"
+              id="new-summary" name="summary"
               required
               rows={4}
               className="mt-2 w-full rounded-[1rem] border border-white/10 bg-black/20 px-4 py-3 text-sm leading-6 text-[var(--color-paper)] outline-none transition focus:border-[var(--color-gold)]/40"
@@ -113,9 +121,9 @@ export function NewArticleForm({
           </div>
 
           <div className="md:col-span-2">
-            <FieldLabel>Body</FieldLabel>
+            <FieldLabel htmlFor="new-content">Body</FieldLabel>
             <textarea
-              name="content"
+              id="new-content" name="content"
               required
               rows={14}
               className="mt-2 w-full rounded-[1rem] border border-white/10 bg-black/20 px-4 py-3 text-sm leading-7 text-[var(--color-paper)] outline-none transition focus:border-[var(--color-gold)]/40"
@@ -132,26 +140,26 @@ export function NewArticleForm({
           </div>
 
           <div>
-            <FieldLabel>SEO title</FieldLabel>
+            <FieldLabel htmlFor="new-seoTitle">SEO title</FieldLabel>
             <input
-              name="seoTitle"
+              id="new-seoTitle" name="seoTitle"
               className="mt-2 w-full rounded-[1rem] border border-white/10 bg-black/20 px-4 py-3 text-sm text-[var(--color-paper)] outline-none transition focus:border-[var(--color-gold)]/40"
             />
           </div>
 
           <div>
-            <FieldLabel>Change summary</FieldLabel>
+            <FieldLabel htmlFor="new-changeSummary">Change summary</FieldLabel>
             <input
-              name="changeSummary"
+              id="new-changeSummary" name="changeSummary"
               className="mt-2 w-full rounded-[1rem] border border-white/10 bg-black/20 px-4 py-3 text-sm text-[var(--color-paper)] outline-none transition focus:border-[var(--color-gold)]/40"
               placeholder="Initial draft"
             />
           </div>
 
           <div className="md:col-span-2">
-            <FieldLabel>SEO description</FieldLabel>
+            <FieldLabel htmlFor="new-seoDescription">SEO description</FieldLabel>
             <textarea
-              name="seoDescription"
+              id="new-seoDescription" name="seoDescription"
               rows={3}
               className="mt-2 w-full rounded-[1rem] border border-white/10 bg-black/20 px-4 py-3 text-sm leading-6 text-[var(--color-paper)] outline-none transition focus:border-[var(--color-gold)]/40"
             />

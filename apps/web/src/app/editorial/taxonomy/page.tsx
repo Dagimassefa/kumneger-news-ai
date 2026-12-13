@@ -1,7 +1,6 @@
 import { EditorialShell } from "@/components/editorial/editorial-shell";
 import { getCmsCategories, getCmsTags } from "@/lib/cms-api";
 import { requireEditorialSession } from "@/lib/editorial-session";
-import { taxonomyHighlights } from "@/lib/editorial-demo-data";
 import { createCmsCategory, createCmsTag } from "./actions";
 
 function getMessage(created?: string, error?: string) {
@@ -30,17 +29,12 @@ export default async function EditorialTaxonomyPage({
   searchParams?: Promise<{ created?: string; error?: string }>;
 }) {
   const session = await requireEditorialSession();
+  const canManage = session.role === "admin" || session.role === "managing_editor";
   const resolvedSearchParams = searchParams ? await searchParams : undefined;
   const [categoriesResult, tagsResult] = await Promise.all([getCmsCategories(), getCmsTags()]);
-  const categories =
-    categoriesResult.data.length > 0
-      ? categoriesResult.data
-      : taxonomyHighlights.categories.map((name) => ({ name }));
-  const tags =
-    tagsResult.data.length > 0
-      ? tagsResult.data
-      : taxonomyHighlights.tags.map((name) => ({ name }));
-  const isFallback = categoriesResult.isFallback && tagsResult.isFallback;
+  const categories = categoriesResult.data;
+  const tags = tagsResult.data;
+  const isFallback = categoriesResult.isFallback || tagsResult.isFallback;
   const message = getMessage(resolvedSearchParams?.created, resolvedSearchParams?.error);
   const isError = Boolean(resolvedSearchParams?.error);
 
@@ -82,7 +76,7 @@ export default async function EditorialTaxonomyPage({
 
       {isFallback ? (
         <div className="mb-6 rounded-3xl border border-[var(--color-gold)]/25 bg-[rgba(228,182,77,0.08)] px-5 py-4 text-sm text-[var(--color-mist)]">
-          Taxonomy is showing preview values because the live CMS endpoints are not reachable yet.
+          Some taxonomy data could not be loaded. Check the connection and try again.
         </div>
       ) : null}
 
@@ -119,25 +113,28 @@ export default async function EditorialTaxonomyPage({
           </article>
         </div>
 
-        <div className="space-y-6">
+        {canManage ? <div className="space-y-6">
           <article className="rounded-[1.75rem] border border-white/10 bg-[var(--color-panel)] p-6">
             <p className="text-sm uppercase tracking-[0.28em] text-[var(--color-gold)]">
               Create category
             </p>
             <form action={createCmsCategory} className="mt-4 space-y-4">
+              <label htmlFor="category-name" className="block text-sm font-medium">Category name</label>
               <input
-                name="name"
+                id="category-name" name="name"
                 required
                 placeholder="Category name"
                 className="w-full rounded-[1rem] border border-white/10 bg-black/20 px-4 py-3 text-sm text-[var(--color-paper)] outline-none transition focus:border-[var(--color-gold)]/40"
               />
+              <label htmlFor="category-slug" className="block text-sm font-medium">Category slug</label>
               <input
-                name="slug"
+                id="category-slug" name="slug"
                 placeholder="category-slug"
                 className="w-full rounded-[1rem] border border-white/10 bg-black/20 px-4 py-3 text-sm text-[var(--color-paper)] outline-none transition focus:border-[var(--color-gold)]/40"
               />
+              <label htmlFor="category-description" className="block text-sm font-medium">Description</label>
               <textarea
-                name="description"
+                id="category-description" name="description"
                 rows={3}
                 placeholder="Short description"
                 className="w-full rounded-[1rem] border border-white/10 bg-black/20 px-4 py-3 text-sm text-[var(--color-paper)] outline-none transition focus:border-[var(--color-gold)]/40"
@@ -156,14 +153,16 @@ export default async function EditorialTaxonomyPage({
               Create tag
             </p>
             <form action={createCmsTag} className="mt-4 space-y-4">
+              <label htmlFor="tag-name" className="block text-sm font-medium">Tag name</label>
               <input
-                name="name"
+                id="tag-name" name="name"
                 required
                 placeholder="Tag name"
                 className="w-full rounded-[1rem] border border-white/10 bg-black/20 px-4 py-3 text-sm text-[var(--color-paper)] outline-none transition focus:border-[var(--color-gold)]/40"
               />
+              <label htmlFor="tag-slug" className="block text-sm font-medium">Tag slug</label>
               <input
-                name="slug"
+                id="tag-slug" name="slug"
                 placeholder="tag-slug"
                 className="w-full rounded-[1rem] border border-white/10 bg-black/20 px-4 py-3 text-sm text-[var(--color-paper)] outline-none transition focus:border-[var(--color-gold)]/40"
               />
@@ -175,20 +174,9 @@ export default async function EditorialTaxonomyPage({
               </button>
             </form>
 
-            <div className="mt-6">
-              <p className="text-sm uppercase tracking-[0.2em] text-[var(--color-gold-soft)]">
-                AI suggestions
-              </p>
-              <div className="mt-3 space-y-3">
-                {taxonomyHighlights.aiSuggestions.map((item) => (
-                  <div key={item} className="rounded-2xl bg-black/20 p-4 text-sm">
-                    {item}
-                  </div>
-                ))}
-              </div>
-            </div>
+
           </article>
-        </div>
+        </div> : null}
       </section>
     </EditorialShell>
   );

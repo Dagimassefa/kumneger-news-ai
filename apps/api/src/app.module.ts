@@ -4,6 +4,7 @@ import { ConfigModule, ConfigService } from "@nestjs/config";
 import { ScheduleModule } from "@nestjs/schedule";
 import { TypeOrmModule } from "@nestjs/typeorm";
 import { AppController } from "./app.controller";
+import { AdsModule } from "./ads/ads.module";
 import { AnalyticsModule } from "./analytics/analytics.module";
 import { AuthModule } from "./auth/auth.module";
 import { BillingModule } from "./billing/billing.module";
@@ -45,6 +46,7 @@ import { ReaderModule } from "./reader/reader.module";
       }
     }),
     ScheduleModule.forRoot(),
+    AdsModule,
     AnalyticsModule,
     AuthModule,
     BillingModule,

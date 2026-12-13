@@ -34,6 +34,7 @@ export default async function EditorialSourcesPage({
   searchParams?: Promise<{ created?: string; updated?: string; deleted?: string; ran?: string; error?: string }>;
 }) {
   const session = await requireEditorialSession();
+  const canManage = session.role === "admin" || session.role === "managing_editor";
   const resolvedSearchParams = searchParams ? await searchParams : undefined;
   const [sourcesResult, settingsResult] = await Promise.all([getNewsSources(), getIngestionSettings()]);
   const sources = sourcesResult.data;
@@ -47,14 +48,14 @@ export default async function EditorialSourcesPage({
       currentPath="/editorial/sources"
       actions={
         <>
-          <form action={runAllSources}>
+          {canManage ? <form action={runAllSources}>
             <button
               type="submit"
               className="rounded-full bg-[var(--color-gold)] px-5 py-3 text-sm font-medium text-[var(--color-ink)] transition hover:bg-[var(--color-gold-soft)]"
             >
               Scrape all now
             </button>
-          </form>
+          </form> : null}
           <a
             href="/editorial/review-queue"
             className="rounded-full border border-white/12 px-5 py-3 text-sm text-[var(--color-mist)] transition hover:border-white/25 hover:text-[var(--color-paper)]"
@@ -101,7 +102,7 @@ export default async function EditorialSourcesPage({
                     {source.active ? "Active" : "Disabled"}
                   </p>
                 </div>
-                <div className="flex flex-wrap gap-2">
+                {canManage ? <div className="flex flex-wrap gap-2">
                   <form action={runSingleSource.bind(null, source.id)}>
                     <button
                       type="submit"
@@ -118,15 +119,8 @@ export default async function EditorialSourcesPage({
                       {source.active ? "Disable" : "Enable"}
                     </button>
                   </form>
-                  <form action={deleteNewsSource.bind(null, source.id)}>
-                    <button
-                      type="submit"
-                      className="rounded-full border border-amber-400/25 px-4 py-2 text-xs text-[var(--color-paper)] transition hover:bg-amber-300/10"
-                    >
-                      Remove
-                    </button>
-                  </form>
-                </div>
+                  <details><summary className="cursor-pointer rounded-md border border-red-300 px-4 py-2 text-xs text-red-800">Remove</summary><form action={deleteNewsSource.bind(null, source.id)} className="mt-2 rounded-md border border-red-200 bg-red-50 p-3"><p className="mb-2 text-sm text-red-900">Remove this source?</p><button type="submit" className="min-h-11 rounded-md bg-red-800 px-3 text-sm font-semibold text-white">Confirm removal</button></form></details>
+                </div> : null}
               </div>
             </article>
           ))}
@@ -138,38 +132,43 @@ export default async function EditorialSourcesPage({
           ) : null}
         </div>
 
-        <div className="space-y-6">
+        {canManage ? <div className="space-y-6">
           <article className="rounded-[1.75rem] border border-white/10 bg-[var(--color-panel)] p-6">
             <p className="text-sm uppercase tracking-[0.28em] text-[var(--color-gold)]">Add source</p>
             <form action={createNewsSource} className="mt-4 space-y-3">
+              <label htmlFor="source-name" className="block text-sm font-medium">Source name</label>
               <input
-                name="name"
+                id="source-name" name="name"
                 required
                 placeholder="Source name"
                 className="w-full rounded-[1rem] border border-white/10 bg-black/20 px-4 py-3 text-sm text-[var(--color-paper)] outline-none transition focus:border-[var(--color-gold)]/40"
               />
+              <label htmlFor="source-url" className="block text-sm font-medium">Feed URL</label>
               <input
-                name="url"
+                id="source-url" name="url"
                 required
                 placeholder="https://example.com/rss"
                 className="w-full rounded-[1rem] border border-white/10 bg-black/20 px-4 py-3 text-sm text-[var(--color-paper)] outline-none transition focus:border-[var(--color-gold)]/40"
               />
+              <label htmlFor="source-type" className="block text-sm font-medium">Source type</label>
               <select
-                name="type"
+                id="source-type" name="type"
                 defaultValue="rss"
                 className="w-full rounded-[1rem] border border-white/10 bg-black/20 px-4 py-3 text-sm text-[var(--color-paper)] outline-none transition focus:border-[var(--color-gold)]/40"
               >
                 <option value="rss">RSS feed</option>
                 <option value="html">HTML page (advanced)</option>
               </select>
+              <label htmlFor="source-language" className="block text-sm font-medium">Language code</label>
               <input
-                name="language"
+                id="source-language" name="language"
                 defaultValue="en"
                 placeholder="Language code (en, am, fr, es...)"
                 className="w-full rounded-[1rem] border border-white/10 bg-black/20 px-4 py-3 text-sm text-[var(--color-paper)] outline-none transition focus:border-[var(--color-gold)]/40"
               />
+              <label htmlFor="source-trustTier" className="block text-sm font-medium">Trust tier</label>
               <select
-                name="trustTier"
+                id="source-trustTier" name="trustTier"
                 defaultValue="2"
                 className="w-full rounded-[1rem] border border-white/10 bg-black/20 px-4 py-3 text-sm text-[var(--color-paper)] outline-none transition focus:border-[var(--color-gold)]/40"
               >
@@ -196,9 +195,10 @@ export default async function EditorialSourcesPage({
               Articles that fact-check as Supported at or above this credibility score publish automatically.
               Everything else lands in the review queue.
             </p>
-            <form action={updateAutoPublishThreshold} className="mt-4 flex items-center gap-3">
+            <form action={updateAutoPublishThreshold} className="mt-4 flex flex-wrap items-center gap-3">
+              <label htmlFor="auto-publish-threshold" className="text-sm font-medium">Score (0-100)</label>
               <input
-                type="number"
+                id="auto-publish-threshold" type="number"
                 name="autoPublishThreshold"
                 min={0}
                 max={100}
@@ -213,7 +213,7 @@ export default async function EditorialSourcesPage({
               </button>
             </form>
           </article>
-        </div>
+        </div> : null}
       </section>
     </EditorialShell>
   );

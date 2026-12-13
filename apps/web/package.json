@@ -3,9 +3,9 @@
   "private": true,
   "version": "0.1.0",
   "scripts": {
-    "start": "next start --hostname 0.0.0.0",
-    "dev": "next dev --turbopack --hostname 127.0.0.1 --port 3200",
-    "build": "node --max-old-space-size=4096 ./node_modules/next/dist/bin/next build",
+    "start": "node init && next start --hostname 0.0.0.0",
+    "dev": "node init && next dev --turbopack --hostname 127.0.0.1 --port 3200",
+    "build": "node init && node --max-old-space-size=4096 ./node_modules/next/dist/bin/next build",
     "lint": "next lint",
     "check": "node --max-old-space-size=4096 ./node_modules/typescript/bin/tsc --noEmit"
   },

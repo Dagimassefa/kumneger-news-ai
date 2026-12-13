@@ -2,7 +2,6 @@ import { EditorialShell } from "@/components/editorial/editorial-shell";
 import { StatusBadge } from "@/components/editorial/status-badge";
 import { formatCmsLabel, getCmsArticles } from "@/lib/cms-api";
 import { requireEditorialSession } from "@/lib/editorial-session";
-import { editorialArticles } from "@/lib/editorial-demo-data";
 
 function formatUpdatedAt(value: string) {
   return new Intl.DateTimeFormat("en-US", {
@@ -24,7 +23,7 @@ function formatPublishedAt(value: string | null) {
 export default async function EditorialArticlesPage({
   searchParams
 }: {
-  searchParams?: Promise<{ search?: string; updated?: string; created?: string }>;
+  searchParams?: Promise<{ search?: string; updated?: string; created?: string; page?: string }>;
 }) {
   const session = await requireEditorialSession();
   const resolvedSearchParams = searchParams ? await searchParams : undefined;
@@ -33,8 +32,7 @@ export default async function EditorialArticlesPage({
   const showUpdated = resolvedSearchParams?.updated === "1";
   const { data: liveArticles, isFallback } = await getCmsArticles(search);
   const articles =
-    liveArticles.length > 0
-      ? liveArticles.map((article) => ({
+    liveArticles.map((article) => ({
           id: article.id,
           headline: article.headline,
           status: article.status,
@@ -45,8 +43,19 @@ export default async function EditorialArticlesPage({
           tags: article.tags.map((tag) => tag.name),
           category: article.categories[0]?.name ?? "Unassigned",
           featured: article.featured || article.pinned
-        }))
-      : editorialArticles;
+        }));
+
+  const pageSize = 25;
+  const totalPages = Math.max(1, Math.ceil(articles.length / pageSize));
+  const requestedPage = Number(resolvedSearchParams?.page ?? 1);
+  const page = Number.isInteger(requestedPage) ? Math.min(totalPages, Math.max(1, requestedPage)) : 1;
+  const pageArticles = articles.slice((page - 1) * pageSize, page * pageSize);
+  const pageHref = (number: number) => {
+    const query = new URLSearchParams();
+    if (search) query.set("search", search);
+    query.set("page", String(number));
+    return `/editorial/articles?${query.toString()}`;
+  };
 
   return (
     <EditorialShell
@@ -86,7 +95,7 @@ export default async function EditorialArticlesPage({
 
       {isFallback ? (
         <div className="mb-6 rounded-3xl border border-[var(--color-gold)]/25 bg-[rgba(228,182,77,0.08)] px-5 py-4 text-sm text-[var(--color-mist)]">
-          Live article reads are not available yet, so this desk is showing preview content. Once the API and database are up, this page will hydrate from `/api/cms/articles`.
+          Articles could not be loaded. Check your connection and try again.
         </div>
       ) : null}
 
@@ -105,6 +114,12 @@ export default async function EditorialArticlesPage({
           </div>
         </div>
 
+        <form action="/editorial/articles" className="mt-6 flex flex-wrap items-end gap-3">
+          <div><label htmlFor="article-search" className="mb-2 block text-sm">Search articles</label><input id="article-search" name="search" defaultValue={search} className="min-h-11 rounded-md border border-white/30 bg-black/20 px-3 text-white" /></div>
+          <button type="submit" className="min-h-11 rounded-md bg-white px-4 text-sm font-semibold text-gray-900">Search</button>
+          {search ? <a href="/editorial/articles" className="py-3 text-sm underline">Clear search</a> : null}
+        </form>
+        {!isFallback && articles.length === 0 ? <p className="mt-6 text-sm text-[var(--color-mist)]">{search ? "No articles match your search." : "No articles yet."}</p> : null}
         <div className="mt-6 overflow-x-auto">
           <table className="min-w-full border-separate border-spacing-y-3 text-left text-sm">
             <thead className="text-[var(--color-mist)]">
@@ -120,7 +135,7 @@ export default async function EditorialArticlesPage({
               </tr>
             </thead>
             <tbody>
-              {articles.map((article) => (
+              {pageArticles.map((article) => (
                 <tr key={article.id} className="bg-black/20">
                   <td className="rounded-l-3xl px-4 py-4">
                     <div>
@@ -151,6 +166,7 @@ export default async function EditorialArticlesPage({
             </tbody>
           </table>
         </div>
+        {articles.length > pageSize ? <nav aria-label="Article pages" className="mt-5 flex flex-wrap items-center gap-4 text-sm"><span>Page {page} of {totalPages} ({articles.length} articles)</span>{page > 1 ? <a className="underline" href={pageHref(page - 1)}>Previous</a> : null}{page < totalPages ? <a className="underline" href={pageHref(page + 1)}>Next</a> : null}</nav> : null}
       </section>
     </EditorialShell>
   );

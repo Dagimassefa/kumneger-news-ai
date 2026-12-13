@@ -34,7 +34,7 @@ export function LoginForm() {
   return (
     <form action={formAction} className="mt-8 space-y-5">
       <div>
-        <label className="mb-2 block text-sm text-[var(--color-mist)]" htmlFor="email">
+        <label className="mb-2 block text-sm text-gray-700" htmlFor="email">
           Email
         </label>
         <input
@@ -42,14 +42,14 @@ export function LoginForm() {
           name="email"
           type="email"
           autoComplete="email"
-          className="w-full rounded-2xl border border-white/10 bg-black/20 px-4 py-3 text-base text-white outline-none transition focus:border-[var(--color-gold)]"
+          className="w-full rounded-2xl border border-gray-300 bg-white px-4 py-3 text-base text-gray-900 transition focus:border-[#b30d05]"
           placeholder="editor@kumnegermedia.com"
           required
         />
       </div>
 
       <div>
-        <label className="mb-2 block text-sm text-[var(--color-mist)]" htmlFor="password">
+        <label className="mb-2 block text-sm text-gray-700" htmlFor="password">
           Password
         </label>
         <input
@@ -57,14 +57,14 @@ export function LoginForm() {
           name="password"
           type="password"
           autoComplete="current-password"
-          className="w-full rounded-2xl border border-white/10 bg-black/20 px-4 py-3 text-base text-white outline-none transition focus:border-[var(--color-gold)]"
+          className="w-full rounded-2xl border border-gray-300 bg-white px-4 py-3 text-base text-gray-900 transition focus:border-[#b30d05]"
           placeholder="Enter your password"
           required
         />
       </div>
 
       {state.error ? (
-        <div className="rounded-2xl border border-[var(--color-rust)]/30 bg-[rgba(179,92,58,0.12)] px-4 py-3 text-sm text-[var(--color-rust-soft)]">
+        <div role="alert" className="rounded-2xl border border-[var(--color-rust)]/30 bg-[rgba(179,92,58,0.12)] px-4 py-3 text-sm text-red-800">
           {state.error}
         </div>
       ) : null}
@@ -72,7 +72,7 @@ export function LoginForm() {
       <button
         type="submit"
         disabled={isPending}
-        className="inline-flex rounded-full bg-[var(--color-gold)] px-5 py-3 text-sm font-medium text-[var(--color-ink)] transition hover:bg-[var(--color-gold-soft)] disabled:cursor-not-allowed disabled:opacity-70"
+        className="inline-flex rounded-full bg-[#b30d05] px-5 py-3 text-sm font-medium text-white transition hover:bg-[#920a04] disabled:cursor-not-allowed disabled:opacity-70"
       >
         {isPending ? "Signing in..." : "Sign in to editorial"}
       </button>

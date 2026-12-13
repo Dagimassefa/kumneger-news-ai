@@ -18,6 +18,9 @@ export default async function EditorialBillingDetailPage({
   searchParams?: Promise<{ updated?: string; error?: string }>;
 }) {
   const session = await requireEditorialSession();
+  if (session.role !== "admin" && session.role !== "managing_editor") {
+    return <EditorialShell eyebrow="Billing" title="Access unavailable" currentPath="/editorial/billing" user={session}><p role="alert" className="border border-gray-200 bg-white p-5 text-sm text-gray-700">Your editorial role does not have access to this page.</p></EditorialShell>;
+  }
   const { id } = await params;
   const resolvedSearchParams = searchParams ? await searchParams : undefined;
   const { data } = await getBillingSubscriptionDetail(id);

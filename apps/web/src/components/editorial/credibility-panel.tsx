@@ -32,9 +32,9 @@ function formatOriginDate(value?: string | null) {
 }
 
 const verdictCopy: Record<FactCheckPanelData["verdict"], { label: string; tone: string }> = {
-  supported: { label: "Likely Supported", tone: "border-emerald-400/30 bg-emerald-300/10 text-emerald-200" },
-  refuted: { label: "Likely False", tone: "border-red-400/30 bg-red-300/10 text-red-200" },
-  mixed: { label: "Mixed Evidence", tone: "border-amber-400/30 bg-amber-300/10 text-amber-200" },
+  supported: { label: "Likely Supported", tone: "border-green-300 bg-green-50 text-green-800" },
+  refuted: { label: "Likely False", tone: "border-red-300 bg-red-50 text-red-800" },
+  mixed: { label: "Mixed Evidence", tone: "border-amber-300 bg-amber-50 text-amber-800" },
   insufficient: { label: "Not Enough Evidence Yet", tone: "border-white/15 bg-white/8 text-[var(--color-mist,#c9c0b3)]" }
 };
 

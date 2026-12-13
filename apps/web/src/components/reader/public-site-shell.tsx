@@ -22,23 +22,12 @@ export function PublicSiteShell({
 }>) {
   return (
     <div className="page-shell flex min-h-screen flex-col bg-[var(--color-background)] text-[var(--color-ink)]">
-      <div className="ambient-orb ambient-orb-left" />
-      <div className="ambient-orb ambient-orb-right" />
 
-      <header className="sticky top-0 z-30 border-b border-[var(--color-line)] bg-[rgba(247,243,235,0.82)] backdrop-blur-xl">
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-3">Skip to main content</a>
+      <header className="relative z-30 border-b border-[var(--color-line)] bg-white">
         <div className="relative mx-auto flex max-w-7xl items-center justify-between gap-6 px-6 py-4 lg:px-10">
-          <a href="/" className="flex items-center gap-3">
-            <span className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--color-accent)]/25 bg-white/80 text-sm font-semibold text-[var(--color-accent)]">
-              KM
-            </span>
-            <div>
-              <p className="text-[11px] uppercase tracking-[0.35em] text-[var(--color-accent)]">
-                Kumneger Media
-              </p>
-              <p className="display-font text-xl leading-none text-[var(--color-ink)]">
-                Reader Platform
-              </p>
-            </div>
+          <a href="/" className="display-font text-4xl font-bold leading-none text-[var(--color-accent)] sm:text-5xl" aria-label="Kumneger Media home">
+            Kumneger
           </a>
 
           <PublicNavLinks navLinks={navLinks} />
@@ -62,7 +51,7 @@ export function PublicSiteShell({
         </div>
       </header>
 
-      <div className="flex-1">{children}</div>
+      <div id="main-content" className="flex-1" tabIndex={-1}>{children}</div>
 
       <SiteFooter />
     </div>

@@ -22,6 +22,7 @@ export function ReaderLoginForm({ redirectTo }: { redirectTo: string }) {
           id="email"
           name="email"
           type="email"
+          autoComplete="email"
           required
           className="w-full rounded-2xl border border-[var(--color-line)] bg-white/70 px-4 py-3 text-base text-[var(--color-ink)] outline-none transition focus:border-[var(--color-accent)]"
         />
@@ -35,6 +36,7 @@ export function ReaderLoginForm({ redirectTo }: { redirectTo: string }) {
           id="password"
           name="password"
           type="password"
+          autoComplete="current-password"
           required
           minLength={8}
           className="w-full rounded-2xl border border-[var(--color-line)] bg-white/70 px-4 py-3 text-base text-[var(--color-ink)] outline-none transition focus:border-[var(--color-accent)]"
@@ -42,7 +44,7 @@ export function ReaderLoginForm({ redirectTo }: { redirectTo: string }) {
       </div>
 
       {state.error ? (
-        <div className="rounded-2xl border border-[rgba(161,76,47,0.25)] bg-[var(--color-warning-soft)] px-4 py-3 text-sm text-[var(--color-accent)]">
+        <div role="alert" className="rounded-2xl border border-[rgba(161,76,47,0.25)] bg-[var(--color-warning-soft)] px-4 py-3 text-sm text-[var(--color-accent)]">
           {state.error}
         </div>
       ) : null}

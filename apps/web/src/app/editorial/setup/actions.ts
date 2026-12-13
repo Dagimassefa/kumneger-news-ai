@@ -14,8 +14,9 @@ export async function registerEditorialUser(formData: FormData) {
     requestedRole: String(formData.get("requestedRole") ?? "").trim()
   };
 
+  let response: Response;
   try {
-    const response = await fetch(`${getApiBaseUrl()}/api/auth/register`, {
+    response = await fetch(`${getApiBaseUrl()}/api/auth/register`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
@@ -24,13 +25,10 @@ export async function registerEditorialUser(formData: FormData) {
       cache: "no-store"
     });
 
-    if (!response.ok) {
-      redirect("/editorial/setup?error=register");
-    }
   } catch {
     redirect("/editorial/setup?error=offline");
   }
-
+  if (!response.ok) redirect("/editorial/setup?error=register");
   redirect("/editorial/setup?created=user");
 }
 
@@ -42,8 +40,9 @@ export async function bootstrapEditorialAdmin(formData: FormData) {
     bootstrapKey: String(formData.get("bootstrapKey") ?? "").trim()
   };
 
+  let response: Response;
   try {
-    const response = await fetch(`${getApiBaseUrl()}/api/auth/bootstrap-admin`, {
+    response = await fetch(`${getApiBaseUrl()}/api/auth/bootstrap-admin`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
@@ -52,12 +51,9 @@ export async function bootstrapEditorialAdmin(formData: FormData) {
       cache: "no-store"
     });
 
-    if (!response.ok) {
-      redirect("/editorial/setup?error=bootstrap");
-    }
   } catch {
     redirect("/editorial/setup?error=offline");
   }
-
+  if (!response.ok) redirect("/editorial/setup?error=bootstrap");
   redirect("/editorial/setup?created=admin");
 }

@@ -12,6 +12,9 @@ export default async function EditorialBillingPage({
   searchParams?: Promise<{ updated?: string; error?: string }>;
 }) {
   const session = await requireEditorialSession();
+  if (session.role !== "admin" && session.role !== "managing_editor") {
+    return <EditorialShell eyebrow="Billing" title="Access unavailable" currentPath="/editorial/billing" user={session}><p role="alert" className="border border-gray-200 bg-white p-5 text-sm text-gray-700">Your editorial role does not have access to this page.</p></EditorialShell>;
+  }
   const resolvedSearchParams = searchParams ? await searchParams : undefined;
   const { data: subscriptions, isFallback } = await getBillingSubscriptions();
 
@@ -86,6 +89,7 @@ export default async function EditorialBillingPage({
                         <input type="hidden" name="subscriptionId" value={subscription.id} />
                         <input type="hidden" name="returnPath" value="/editorial/billing" />
                         <select
+                          aria-label={`Status for ${subscription.readerEmail}`}
                           name="status"
                           defaultValue={subscription.status}
                           className="rounded-full border border-white/10 bg-black/20 px-3 py-2 text-xs text-[var(--color-paper)] outline-none transition focus:border-[var(--color-gold)]/40"

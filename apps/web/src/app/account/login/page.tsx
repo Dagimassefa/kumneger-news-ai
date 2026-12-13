@@ -30,7 +30,7 @@ export default async function ReaderLoginPage({
           subscriber-only stories.
         </p>
 
-        <div className="mt-8 rounded-[2rem] border border-[var(--color-line)] bg-[linear-gradient(180deg,rgba(255,255,255,0.8),rgba(244,235,223,0.88))] p-7 shadow-[var(--shadow-strong)]">
+        <div className="mt-8 border border-[var(--color-line)] bg-white p-7">
           <ReaderLoginForm redirectTo={redirectTo} />
         </div>
 
