@@ -3,10 +3,10 @@
   "private": true,
   "version": "0.1.0",
   "scripts": {
-    "start": "node dist/main.js",
+    "start": "node init && node dist/main.js",
     "test": "node --test test/*.test.cjs",
-    "dev": "nest start --watch",
-    "build": "nest build",
+    "dev": "node init && nest start --watch",
+    "build": "node init && nest build",
     "lint": "tsc --noEmit",
     "check": "node --max-old-space-size=4096 ./node_modules/typescript/bin/tsc --noEmit"
   },

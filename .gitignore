@@ -9,3 +9,4 @@ coverage
 .env.*.local
 *.tsbuildinfo
 /apps/api/uploads
+config.bat
